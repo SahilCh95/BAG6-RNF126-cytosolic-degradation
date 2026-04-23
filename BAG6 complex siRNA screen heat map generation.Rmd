@@ -1,0 +1,305 @@
+---
+title: "Heat map generation for BAG6 complex siRNA"
+author: "Sahil Chandhok"
+date: "2026-04-23"
+---
+##Loading in packages
+```{r}
+library(dplyr)
+library(readr)
+library(ggplot2)
+library(gridExtra)
+library(pheatmap)
+library(stats)
+set.seed(20260217)
+```
+##set your working directory
+```{r}
+setwd("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files")
+```
+##Load in your data; these are dataframes which have the log2 (mclover2/RFP) values calculated
+```{r}
+GNMT.WT.BAG6.siRNAA.Replicate1 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-A1_RFP Gate_analyzed.csv")
+GNMT.WT.BAG6.siRNAB.Replicate1 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-A2_RFP Gate_analyzed.csv")
+GNMT.WT.BAG6.siRNAA.Replicate2 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-A3_RFP Gate_analyzed.csv")
+GNMT.WT.BAG6.siRNAB.Replicate2 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-A4_RFP Gate_analyzed.csv")
+GNMT.WT.BAG6.siRNAA.Replicate3 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-A5_RFP Gate_analyzed.csv")
+GNMT.WT.BAG6.siRNAB.Replicate3 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-A6_RFP Gate_analyzed.csv")
+
+GNMT.H177N.BAG6.siRNAA.Replicate1 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-A7_RFP Gate_analyzed.csv")
+GNMT.H177N.BAG6.siRNAB.Replicate1 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-A8_RFP Gate_analyzed.csv")
+GNMT.H177N.BAG6.siRNAA.Replicate2 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-A9_RFP Gate_analyzed.csv")
+GNMT.H177N.BAG6.siRNAB.Replicate2 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-A10_RFP Gate_analyzed.csv")
+GNMT.H177N.BAG6.siRNAA.Replicate3 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-A11_RFP Gate_analyzed.csv")
+GNMT.H177N.BAG6.siRNAB.Replicate3 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-A12_RFP Gate_analyzed.csv")
+
+GNMT.WT.SGTA.siRNAA.Replicate1 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-C1_RFP Gate_analyzed.csv")
+GNMT.WT.SGTA.siRNAB.Replicate1 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-C2_RFP Gate_analyzed.csv")
+GNMT.WT.SGTA.siRNAA.Replicate2 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-C3_RFP Gate_analyzed.csv")
+GNMT.WT.SGTA.siRNAB.Replicate2 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-C4_RFP Gate_analyzed.csv")
+GNMT.WT.SGTA.siRNAA.Replicate3 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-C5_RFP Gate_analyzed.csv")
+GNMT.WT.SGTA.siRNAB.Replicate3 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-C6_RFP Gate_analyzed.csv")
+
+GNMT.H177N.SGTA.siRNAA.Replicate1 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-C7_RFP Gate_analyzed.csv")
+GNMT.H177N.SGTA.siRNAB.Replicate1 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-C8_RFP Gate_analyzed.csv")
+GNMT.H177N.SGTA.siRNAA.Replicate2 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-C9_RFP Gate_analyzed.csv")
+GNMT.H177N.SGTA.siRNAB.Replicate2 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-C10_RFP Gate_analyzed.csv")
+GNMT.H177N.SGTA.siRNAA.Replicate3 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-C11_RFP Gate_analyzed.csv")
+GNMT.H177N.SGTA.siRNAB.Replicate3 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-C12_RFP Gate_analyzed.csv")
+
+GNMT.WT.GET4.siRNAA.Replicate1 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-D1_RFP Gate_analyzed.csv")
+GNMT.WT.GET4.siRNAB.Replicate1 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-D2_RFP Gate_analyzed.csv")
+GNMT.WT.GET4.siRNAA.Replicate2 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-D3_RFP Gate_analyzed.csv")
+GNMT.WT.GET4.siRNAB.Replicate2 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-D4_RFP Gate_analyzed.csv")
+GNMT.WT.GET4.siRNAA.Replicate3 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-D5_RFP Gate_analyzed.csv")
+GNMT.WT.GET4.siRNAB.Replicate3 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-D6_RFP Gate_analyzed.csv")
+
+GNMT.H177N.GET4.siRNAA.Replicate1 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-D7_RFP Gate_analyzed.csv")
+GNMT.H177N.GET4.siRNAB.Replicate1 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-D8_RFP Gate_analyzed.csv")
+GNMT.H177N.GET4.siRNAA.Replicate2 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-D9_RFP Gate_analyzed.csv")
+GNMT.H177N.GET4.siRNAB.Replicate2 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-D10_RFP Gate_analyzed.csv")
+GNMT.H177N.GET4.siRNAA.Replicate3 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-D11_RFP Gate_analyzed.csv")
+GNMT.H177N.GET4.siRNAB.Replicate3 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-D12_RFP Gate_analyzed.csv")
+
+GNMT.WT.UBL4A.siRNAA.Replicate1 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-E1_RFP Gate_analyzed.csv")
+GNMT.WT.UBL4A.siRNAB.Replicate1 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-E2_RFP Gate_analyzed.csv")
+GNMT.WT.UBL4A.siRNAA.Replicate2 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-E3_RFP Gate_analyzed.csv")
+GNMT.WT.UBL4A.siRNAB.Replicate2 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-E4_RFP Gate_analyzed.csv")
+GNMT.WT.UBL4A.siRNAA.Replicate3 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-E5_RFP Gate_analyzed.csv")
+GNMT.WT.UBL4A.siRNAB.Replicate3 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-E6_RFP Gate_analyzed.csv")
+
+GNMT.H177N.UBL4A.siRNAA.Replicate1 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-E7_RFP Gate_analyzed.csv")
+GNMT.H177N.UBL4A.siRNAB.Replicate1 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-E8_RFP Gate_analyzed.csv")
+GNMT.H177N.UBL4A.siRNAA.Replicate2 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-E9_RFP Gate_analyzed.csv")
+GNMT.H177N.UBL4A.siRNAB.Replicate2 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-E10_RFP Gate_analyzed.csv")
+GNMT.H177N.UBL4A.siRNAA.Replicate3 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-E11_RFP Gate_analyzed.csv")
+GNMT.H177N.UBL4A.siRNAB.Replicate3 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-E12_RFP Gate_analyzed.csv")
+
+GNMT.WT.NegativeControl.siRNAA.Replicate1 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-F1_RFP Gate_analyzed.csv")
+GNMT.WT.NegativeControl.siRNAB.Replicate1 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-F2_RFP Gate_analyzed.csv")
+GNMT.WT.NegativeControl.siRNAA.Replicate2 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-F3_RFP Gate_analyzed.csv")
+GNMT.WT.NegativeControl.siRNAB.Replicate2 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-F4_RFP Gate_analyzed.csv")
+GNMT.WT.NegativeControl.siRNAA.Replicate3 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-F5_RFP Gate_analyzed.csv")
+GNMT.WT.NegativeControl.siRNAB.Replicate3 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-F6_RFP Gate_analyzed.csv")
+
+GNMT.H177N.NegativeControl.siRNAA.Replicate1 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-F7_RFP Gate_analyzed.csv")
+GNMT.H177N.NegativeControl.siRNAB.Replicate1 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-F8_RFP Gate_analyzed.csv")
+GNMT.H177N.NegativeControl.siRNAA.Replicate2 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-F9_RFP Gate_analyzed.csv")
+GNMT.H177N.NegativeControl.siRNAB.Replicate2 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-F10_RFP Gate_analyzed.csv")
+GNMT.H177N.NegativeControl.siRNAA.Replicate3 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-F11_RFP Gate_analyzed.csv")
+GNMT.H177N.NegativeControl.siRNAB.Replicate3 <- read.csv("D:/Sahil Data/siRNA Knockdown Experiments/Second Batch of siRNA/SC092 - BAG6 Complex siRNA Screen (GNMT-WT and H177N - No media change)/SC092 siRNA Screen/CSV Files/export_02-Well-F12_RFP Gate_analyzed.csv")
+```
+##Calculating the medians of the negative control samples
+```{r}
+##Calculating medians of the negative control for GNMT.WT
+GNMT.WT.Negative.Control.siRNAA.Replicate1.Median <- median(GNMT.WT.NegativeControl.siRNAA.Replicate1$Log2mClover_RFP)
+GNMT.WT.Negative.Control.siRNAA.Replicate2.Median <- median(GNMT.WT.NegativeControl.siRNAA.Replicate2$Log2mClover_RFP)
+GNMT.WT.Negative.Control.siRNAA.Replicate3.Median <- median(GNMT.WT.NegativeControl.siRNAA.Replicate3$Log2mClover_RFP)
+GNMT.WT.Negative.Control.siRNAB.Replicate1.Median <- median(GNMT.WT.NegativeControl.siRNAB.Replicate1$Log2mClover_RFP)
+GNMT.WT.Negative.Control.siRNAB.Replicate2.Median <- median(GNMT.WT.NegativeControl.siRNAB.Replicate2$Log2mClover_RFP)
+GNMT.WT.Negative.Control.siRNAB.Replicate3.Median <- median(GNMT.WT.NegativeControl.siRNAB.Replicate3$Log2mClover_RFP)
+GNMT.WT.Negative.Control.siRNA.Replicate1.Average.Median <- (GNMT.WT.Negative.Control.siRNAA.Replicate1.Median + GNMT.WT.Negative.Control.siRNAB.Replicate1.Median)/2
+GNMT.WT.Negative.Control.siRNA.Replicate2.Average.Median <- (GNMT.WT.Negative.Control.siRNAA.Replicate2.Median + GNMT.WT.Negative.Control.siRNAB.Replicate2.Median)/2
+GNMT.WT.Negative.Control.siRNA.Replicate3.Average.Median <- (GNMT.WT.Negative.Control.siRNAA.Replicate3.Median + GNMT.WT.Negative.Control.siRNAB.Replicate3.Median)/2
+
+##Calculating medians of the negative control for GNMT.H177N
+GNMT.H177N.Negative.Control.siRNAA.Replicate1.Median <- median(GNMT.H177N.NegativeControl.siRNAA.Replicate1$Log2mClover_RFP)
+GNMT.H177N.Negative.Control.siRNAA.Replicate2.Median <- median(GNMT.H177N.NegativeControl.siRNAA.Replicate2$Log2mClover_RFP)
+GNMT.H177N.Negative.Control.siRNAA.Replicate3.Median <- median(GNMT.H177N.NegativeControl.siRNAA.Replicate3$Log2mClover_RFP)
+GNMT.H177N.Negative.Control.siRNAB.Replicate1.Median <- median(GNMT.H177N.NegativeControl.siRNAB.Replicate1$Log2mClover_RFP)
+GNMT.H177N.Negative.Control.siRNAB.Replicate2.Median <- median(GNMT.H177N.NegativeControl.siRNAB.Replicate2$Log2mClover_RFP)
+GNMT.H177N.Negative.Control.siRNAB.Replicate3.Median <- median(GNMT.H177N.NegativeControl.siRNAB.Replicate3$Log2mClover_RFP)
+GNMT.H177N.Negative.Control.siRNA.Replicate1.Average.Median <- (GNMT.H177N.Negative.Control.siRNAA.Replicate1.Median + GNMT.H177N.Negative.Control.siRNAB.Replicate1.Median)/2
+GNMT.H177N.Negative.Control.siRNA.Replicate2.Average.Median <- (GNMT.H177N.Negative.Control.siRNAA.Replicate2.Median + GNMT.H177N.Negative.Control.siRNAB.Replicate2.Median)/2
+GNMT.H177N.Negative.Control.siRNA.Replicate3.Average.Median <- (GNMT.H177N.Negative.Control.siRNAA.Replicate3.Median + GNMT.H177N.Negative.Control.siRNAB.Replicate3.Median)/2
+```
+##Calculate the average median values of all knockdown samples
+```{r}
+##Calculate the average median for GNMT.WT
+GNMT.WT.BAG6.siRNAA.Replicate1.Median <- median(GNMT.WT.BAG6.siRNAA.Replicate1$Log2mClover_RFP)
+GNMT.WT.BAG6.siRNAA.Replicate2.Median <- median(GNMT.WT.BAG6.siRNAA.Replicate2$Log2mClover_RFP)
+GNMT.WT.BAG6.siRNAA.Replicate3.Median <- median(GNMT.WT.BAG6.siRNAA.Replicate3$Log2mClover_RFP)
+GNMT.WT.BAG6.siRNAB.Replicate1.Median <- median(GNMT.WT.BAG6.siRNAB.Replicate1$Log2mClover_RFP)
+GNMT.WT.BAG6.siRNAB.Replicate2.Median <- median(GNMT.WT.BAG6.siRNAB.Replicate2$Log2mClover_RFP)
+GNMT.WT.BAG6.siRNAB.Replicate3.Median <- median(GNMT.WT.BAG6.siRNAB.Replicate3$Log2mClover_RFP)
+
+
+GNMT.WT.SGTA.siRNAA.Replicate1.Median <- median(GNMT.WT.SGTA.siRNAA.Replicate1$Log2mClover_RFP)
+GNMT.WT.SGTA.siRNAA.Replicate2.Median <- median(GNMT.WT.SGTA.siRNAA.Replicate2$Log2mClover_RFP)
+GNMT.WT.SGTA.siRNAA.Replicate3.Median <- median(GNMT.WT.SGTA.siRNAA.Replicate3$Log2mClover_RFP)
+GNMT.WT.SGTA.siRNAB.Replicate1.Median <- median(GNMT.WT.SGTA.siRNAB.Replicate1$Log2mClover_RFP)
+GNMT.WT.SGTA.siRNAB.Replicate2.Median <- median(GNMT.WT.SGTA.siRNAB.Replicate2$Log2mClover_RFP)
+GNMT.WT.SGTA.siRNAB.Replicate3.Median <- median(GNMT.WT.SGTA.siRNAB.Replicate3$Log2mClover_RFP)
+
+GNMT.WT.GET4.siRNAA.Replicate1.Median <- median(GNMT.WT.GET4.siRNAA.Replicate1$Log2mClover_RFP)
+GNMT.WT.GET4.siRNAA.Replicate2.Median <- median(GNMT.WT.GET4.siRNAA.Replicate2$Log2mClover_RFP)
+GNMT.WT.GET4.siRNAA.Replicate3.Median <- median(GNMT.WT.GET4.siRNAA.Replicate3$Log2mClover_RFP)
+GNMT.WT.GET4.siRNAB.Replicate1.Median <- median(GNMT.WT.GET4.siRNAB.Replicate1$Log2mClover_RFP)
+GNMT.WT.GET4.siRNAB.Replicate2.Median <- median(GNMT.WT.GET4.siRNAB.Replicate2$Log2mClover_RFP)
+GNMT.WT.GET4.siRNAB.Replicate3.Median <- median(GNMT.WT.GET4.siRNAB.Replicate3$Log2mClover_RFP)
+
+GNMT.WT.UBL4A.siRNAA.Replicate1.Median <- median(GNMT.WT.UBL4A.siRNAA.Replicate1$Log2mClover_RFP)
+GNMT.WT.UBL4A.siRNAA.Replicate2.Median <- median(GNMT.WT.UBL4A.siRNAA.Replicate2$Log2mClover_RFP)
+GNMT.WT.UBL4A.siRNAA.Replicate3.Median <- median(GNMT.WT.UBL4A.siRNAA.Replicate3$Log2mClover_RFP)
+GNMT.WT.UBL4A.siRNAB.Replicate1.Median <- median(GNMT.WT.UBL4A.siRNAB.Replicate1$Log2mClover_RFP)
+GNMT.WT.UBL4A.siRNAB.Replicate2.Median <- median(GNMT.WT.UBL4A.siRNAB.Replicate2$Log2mClover_RFP)
+GNMT.WT.UBL4A.siRNAB.Replicate3.Median <- median(GNMT.WT.UBL4A.siRNAB.Replicate3$Log2mClover_RFP)
+
+##Calculate the average median for GNMT.H177N
+GNMT.H177N.BAG6.siRNAA.Replicate1.Median <- median(GNMT.H177N.BAG6.siRNAA.Replicate1$Log2mClover_RFP)
+GNMT.H177N.BAG6.siRNAA.Replicate2.Median <- median(GNMT.H177N.BAG6.siRNAA.Replicate2$Log2mClover_RFP)
+GNMT.H177N.BAG6.siRNAA.Replicate3.Median <- median(GNMT.H177N.BAG6.siRNAA.Replicate3$Log2mClover_RFP)
+GNMT.H177N.BAG6.siRNAB.Replicate1.Median <- median(GNMT.H177N.BAG6.siRNAB.Replicate1$Log2mClover_RFP)
+GNMT.H177N.BAG6.siRNAB.Replicate2.Median <- median(GNMT.H177N.BAG6.siRNAB.Replicate2$Log2mClover_RFP)
+GNMT.H177N.BAG6.siRNAB.Replicate3.Median <- median(GNMT.H177N.BAG6.siRNAB.Replicate3$Log2mClover_RFP)
+
+
+GNMT.H177N.SGTA.siRNAA.Replicate1.Median <- median(GNMT.H177N.SGTA.siRNAA.Replicate1$Log2mClover_RFP)
+GNMT.H177N.SGTA.siRNAA.Replicate2.Median <- median(GNMT.H177N.SGTA.siRNAA.Replicate2$Log2mClover_RFP)
+GNMT.H177N.SGTA.siRNAA.Replicate3.Median <- median(GNMT.H177N.SGTA.siRNAA.Replicate3$Log2mClover_RFP)
+GNMT.H177N.SGTA.siRNAB.Replicate1.Median <- median(GNMT.H177N.SGTA.siRNAB.Replicate1$Log2mClover_RFP)
+GNMT.H177N.SGTA.siRNAB.Replicate2.Median <- median(GNMT.H177N.SGTA.siRNAB.Replicate2$Log2mClover_RFP)
+GNMT.H177N.SGTA.siRNAB.Replicate3.Median <- median(GNMT.H177N.SGTA.siRNAB.Replicate3$Log2mClover_RFP)
+
+GNMT.H177N.GET4.siRNAA.Replicate1.Median <- median(GNMT.H177N.GET4.siRNAA.Replicate1$Log2mClover_RFP)
+GNMT.H177N.GET4.siRNAA.Replicate2.Median <- median(GNMT.H177N.GET4.siRNAA.Replicate2$Log2mClover_RFP)
+GNMT.H177N.GET4.siRNAA.Replicate3.Median <- median(GNMT.H177N.GET4.siRNAA.Replicate3$Log2mClover_RFP)
+GNMT.H177N.GET4.siRNAB.Replicate1.Median <- median(GNMT.H177N.GET4.siRNAB.Replicate1$Log2mClover_RFP)
+GNMT.H177N.GET4.siRNAB.Replicate2.Median <- median(GNMT.H177N.GET4.siRNAB.Replicate2$Log2mClover_RFP)
+GNMT.H177N.GET4.siRNAB.Replicate3.Median <- median(GNMT.H177N.GET4.siRNAB.Replicate3$Log2mClover_RFP)
+
+GNMT.H177N.UBL4A.siRNAA.Replicate1.Median <- median(GNMT.H177N.UBL4A.siRNAA.Replicate1$Log2mClover_RFP)
+GNMT.H177N.UBL4A.siRNAA.Replicate2.Median <- median(GNMT.H177N.UBL4A.siRNAA.Replicate2$Log2mClover_RFP)
+GNMT.H177N.UBL4A.siRNAA.Replicate3.Median <- median(GNMT.H177N.UBL4A.siRNAA.Replicate3$Log2mClover_RFP)
+GNMT.H177N.UBL4A.siRNAB.Replicate1.Median <- median(GNMT.H177N.UBL4A.siRNAB.Replicate1$Log2mClover_RFP)
+GNMT.H177N.UBL4A.siRNAB.Replicate2.Median <- median(GNMT.H177N.UBL4A.siRNAB.Replicate2$Log2mClover_RFP)
+GNMT.H177N.UBL4A.siRNAB.Replicate3.Median <- median(GNMT.H177N.UBL4A.siRNAB.Replicate3$Log2mClover_RFP)
+```
+##Calculate the difference between knockdown and negative control samples
+```{r}
+##Calculate the difference between the knockdowns and negative controls for GNMT.WT
+GNMT.WT.BAG6.siRNAA.Replicate1.Corrected.Median <- GNMT.WT.BAG6.siRNAA.Replicate1.Median - GNMT.WT.Negative.Control.siRNA.Replicate1.Average.Median
+GNMT.WT.BAG6.siRNAA.Replicate2.Corrected.Median <- GNMT.WT.BAG6.siRNAA.Replicate2.Median - GNMT.WT.Negative.Control.siRNA.Replicate2.Average.Median
+GNMT.WT.BAG6.siRNAA.Replicate3.Corrected.Median <- GNMT.WT.BAG6.siRNAA.Replicate3.Median - GNMT.WT.Negative.Control.siRNA.Replicate3.Average.Median
+GNMT.WT.BAG6.siRNAA.Average.Corrected.Median <- (GNMT.WT.BAG6.siRNAA.Replicate1.Corrected.Median + GNMT.WT.BAG6.siRNAA.Replicate2.Corrected.Median + GNMT.WT.BAG6.siRNAA.Replicate3.Corrected.Median)/3
+
+GNMT.WT.BAG6.siRNAB.Replicate1.Corrected.Median <- GNMT.WT.BAG6.siRNAB.Replicate1.Median - GNMT.WT.Negative.Control.siRNA.Replicate1.Average.Median
+GNMT.WT.BAG6.siRNAB.Replicate2.Corrected.Median <- GNMT.WT.BAG6.siRNAB.Replicate2.Median - GNMT.WT.Negative.Control.siRNA.Replicate2.Average.Median
+GNMT.WT.BAG6.siRNAB.Replicate3.Corrected.Median <- GNMT.WT.BAG6.siRNAB.Replicate3.Median - GNMT.WT.Negative.Control.siRNA.Replicate3.Average.Median
+GNMT.WT.BAG6.siRNAB.Average.Corrected.Median <- (GNMT.WT.BAG6.siRNAB.Replicate1.Corrected.Median + GNMT.WT.BAG6.siRNAB.Replicate2.Corrected.Median + GNMT.WT.BAG6.siRNAB.Replicate3.Corrected.Median)/3
+
+
+GNMT.WT.SGTA.siRNAA.Replicate1.Corrected.Median <- GNMT.WT.SGTA.siRNAA.Replicate1.Median - GNMT.WT.Negative.Control.siRNA.Replicate1.Average.Median
+GNMT.WT.SGTA.siRNAA.Replicate2.Corrected.Median <- GNMT.WT.SGTA.siRNAA.Replicate2.Median - GNMT.WT.Negative.Control.siRNA.Replicate2.Average.Median
+GNMT.WT.SGTA.siRNAA.Replicate3.Corrected.Median <- GNMT.WT.SGTA.siRNAA.Replicate3.Median - GNMT.WT.Negative.Control.siRNA.Replicate3.Average.Median
+GNMT.WT.SGTA.siRNAA.Average.Corrected.Median <- (GNMT.WT.SGTA.siRNAA.Replicate1.Corrected.Median + GNMT.WT.SGTA.siRNAA.Replicate2.Corrected.Median + GNMT.WT.SGTA.siRNAA.Replicate3.Corrected.Median)/3
+
+GNMT.WT.SGTA.siRNAB.Replicate1.Corrected.Median <- GNMT.WT.SGTA.siRNAB.Replicate1.Median - GNMT.WT.Negative.Control.siRNA.Replicate1.Average.Median
+GNMT.WT.SGTA.siRNAB.Replicate2.Corrected.Median <- GNMT.WT.SGTA.siRNAB.Replicate2.Median - GNMT.WT.Negative.Control.siRNA.Replicate2.Average.Median
+GNMT.WT.SGTA.siRNAB.Replicate3.Corrected.Median <- GNMT.WT.SGTA.siRNAB.Replicate3.Median - GNMT.WT.Negative.Control.siRNA.Replicate3.Average.Median
+GNMT.WT.SGTA.siRNAB.Average.Corrected.Median <- (GNMT.WT.SGTA.siRNAB.Replicate1.Corrected.Median + GNMT.WT.SGTA.siRNAB.Replicate2.Corrected.Median + GNMT.WT.SGTA.siRNAB.Replicate3.Corrected.Median)/3
+
+GNMT.WT.GET4.siRNAA.Replicate1.Corrected.Median <- GNMT.WT.GET4.siRNAA.Replicate1.Median - GNMT.WT.Negative.Control.siRNA.Replicate1.Average.Median
+GNMT.WT.GET4.siRNAA.Replicate2.Corrected.Median <- GNMT.WT.GET4.siRNAA.Replicate2.Median - GNMT.WT.Negative.Control.siRNA.Replicate2.Average.Median
+GNMT.WT.GET4.siRNAA.Replicate3.Corrected.Median <- GNMT.WT.GET4.siRNAA.Replicate3.Median - GNMT.WT.Negative.Control.siRNA.Replicate3.Average.Median
+GNMT.WT.GET4.siRNAA.Average.Corrected.Median <- (GNMT.WT.GET4.siRNAA.Replicate1.Corrected.Median + GNMT.WT.GET4.siRNAA.Replicate2.Corrected.Median + GNMT.WT.GET4.siRNAA.Replicate3.Corrected.Median)/3
+
+GNMT.WT.GET4.siRNAB.Replicate1.Corrected.Median <- GNMT.WT.GET4.siRNAB.Replicate1.Median - GNMT.WT.Negative.Control.siRNA.Replicate1.Average.Median
+GNMT.WT.GET4.siRNAB.Replicate2.Corrected.Median <- GNMT.WT.GET4.siRNAB.Replicate2.Median - GNMT.WT.Negative.Control.siRNA.Replicate2.Average.Median
+GNMT.WT.GET4.siRNAB.Replicate3.Corrected.Median <- GNMT.WT.GET4.siRNAB.Replicate3.Median - GNMT.WT.Negative.Control.siRNA.Replicate3.Average.Median
+GNMT.WT.GET4.siRNAB.Average.Corrected.Median <- (GNMT.WT.GET4.siRNAB.Replicate1.Corrected.Median + GNMT.WT.GET4.siRNAB.Replicate2.Corrected.Median + GNMT.WT.GET4.siRNAB.Replicate3.Corrected.Median)/3
+
+GNMT.WT.UBL4A.siRNAA.Replicate1.Corrected.Median <- GNMT.WT.UBL4A.siRNAA.Replicate1.Median - GNMT.WT.Negative.Control.siRNA.Replicate1.Average.Median
+GNMT.WT.UBL4A.siRNAA.Replicate2.Corrected.Median <- GNMT.WT.UBL4A.siRNAA.Replicate2.Median - GNMT.WT.Negative.Control.siRNA.Replicate2.Average.Median
+GNMT.WT.UBL4A.siRNAA.Replicate3.Corrected.Median <- GNMT.WT.UBL4A.siRNAA.Replicate3.Median - GNMT.WT.Negative.Control.siRNA.Replicate3.Average.Median
+GNMT.WT.UBL4A.siRNAA.Average.Corrected.Median <- (GNMT.WT.UBL4A.siRNAA.Replicate1.Corrected.Median + GNMT.WT.UBL4A.siRNAA.Replicate2.Corrected.Median + GNMT.WT.UBL4A.siRNAA.Replicate3.Corrected.Median)/3
+
+GNMT.WT.UBL4A.siRNAB.Replicate1.Corrected.Median <- GNMT.WT.UBL4A.siRNAB.Replicate1.Median - GNMT.WT.Negative.Control.siRNA.Replicate1.Average.Median
+GNMT.WT.UBL4A.siRNAB.Replicate2.Corrected.Median <- GNMT.WT.UBL4A.siRNAB.Replicate2.Median - GNMT.WT.Negative.Control.siRNA.Replicate2.Average.Median
+GNMT.WT.UBL4A.siRNAB.Replicate3.Corrected.Median <- GNMT.WT.UBL4A.siRNAB.Replicate3.Median - GNMT.WT.Negative.Control.siRNA.Replicate3.Average.Median
+GNMT.WT.UBL4A.siRNAB.Average.Corrected.Median <- (GNMT.WT.UBL4A.siRNAB.Replicate1.Corrected.Median + GNMT.WT.UBL4A.siRNAB.Replicate2.Corrected.Median + GNMT.WT.UBL4A.siRNAB.Replicate3.Corrected.Median)/3
+
+##Calculate the difference between the knockdowns and negative controls for GNMT.H177N
+GNMT.H177N.BAG6.siRNAA.Replicate1.Corrected.Median <- GNMT.H177N.BAG6.siRNAA.Replicate1.Median - GNMT.H177N.Negative.Control.siRNA.Replicate1.Average.Median
+GNMT.H177N.BAG6.siRNAA.Replicate2.Corrected.Median <- GNMT.H177N.BAG6.siRNAA.Replicate2.Median - GNMT.H177N.Negative.Control.siRNA.Replicate2.Average.Median
+GNMT.H177N.BAG6.siRNAA.Replicate3.Corrected.Median <- GNMT.H177N.BAG6.siRNAA.Replicate3.Median - GNMT.H177N.Negative.Control.siRNA.Replicate3.Average.Median
+GNMT.H177N.BAG6.siRNAA.Average.Corrected.Median <- (GNMT.H177N.BAG6.siRNAA.Replicate1.Corrected.Median + GNMT.H177N.BAG6.siRNAA.Replicate2.Corrected.Median + GNMT.H177N.BAG6.siRNAA.Replicate3.Corrected.Median)/3
+
+GNMT.H177N.BAG6.siRNAB.Replicate1.Corrected.Median <- GNMT.H177N.BAG6.siRNAB.Replicate1.Median - GNMT.H177N.Negative.Control.siRNA.Replicate1.Average.Median
+GNMT.H177N.BAG6.siRNAB.Replicate2.Corrected.Median <- GNMT.H177N.BAG6.siRNAB.Replicate2.Median - GNMT.H177N.Negative.Control.siRNA.Replicate2.Average.Median
+GNMT.H177N.BAG6.siRNAB.Replicate3.Corrected.Median <- GNMT.H177N.BAG6.siRNAB.Replicate3.Median - GNMT.H177N.Negative.Control.siRNA.Replicate3.Average.Median
+GNMT.H177N.BAG6.siRNAB.Average.Corrected.Median <- (GNMT.H177N.BAG6.siRNAB.Replicate1.Corrected.Median + GNMT.H177N.BAG6.siRNAB.Replicate2.Corrected.Median + GNMT.H177N.BAG6.siRNAB.Replicate3.Corrected.Median)/3
+
+GNMT.H177N.SGTA.siRNAA.Replicate1.Corrected.Median <- GNMT.H177N.SGTA.siRNAA.Replicate1.Median - GNMT.H177N.Negative.Control.siRNA.Replicate1.Average.Median
+GNMT.H177N.SGTA.siRNAA.Replicate2.Corrected.Median <- GNMT.H177N.SGTA.siRNAA.Replicate2.Median - GNMT.H177N.Negative.Control.siRNA.Replicate2.Average.Median
+GNMT.H177N.SGTA.siRNAA.Replicate3.Corrected.Median <- GNMT.H177N.SGTA.siRNAA.Replicate3.Median - GNMT.H177N.Negative.Control.siRNA.Replicate3.Average.Median
+GNMT.H177N.SGTA.siRNAA.Average.Corrected.Median <- (GNMT.H177N.SGTA.siRNAA.Replicate1.Corrected.Median + GNMT.H177N.SGTA.siRNAA.Replicate2.Corrected.Median + GNMT.H177N.SGTA.siRNAA.Replicate3.Corrected.Median)/3
+
+GNMT.H177N.SGTA.siRNAB.Replicate1.Corrected.Median <- GNMT.H177N.SGTA.siRNAB.Replicate1.Median - GNMT.H177N.Negative.Control.siRNA.Replicate1.Average.Median
+GNMT.H177N.SGTA.siRNAB.Replicate2.Corrected.Median <- GNMT.H177N.SGTA.siRNAB.Replicate2.Median - GNMT.H177N.Negative.Control.siRNA.Replicate2.Average.Median
+GNMT.H177N.SGTA.siRNAB.Replicate3.Corrected.Median <- GNMT.H177N.SGTA.siRNAB.Replicate3.Median - GNMT.H177N.Negative.Control.siRNA.Replicate3.Average.Median
+GNMT.H177N.SGTA.siRNAB.Average.Corrected.Median <- (GNMT.H177N.SGTA.siRNAB.Replicate1.Corrected.Median + GNMT.H177N.SGTA.siRNAB.Replicate2.Corrected.Median + GNMT.H177N.SGTA.siRNAB.Replicate3.Corrected.Median)/3
+
+GNMT.H177N.GET4.siRNAA.Replicate1.Corrected.Median <- GNMT.H177N.GET4.siRNAA.Replicate1.Median - GNMT.H177N.Negative.Control.siRNA.Replicate1.Average.Median
+GNMT.H177N.GET4.siRNAA.Replicate2.Corrected.Median <- GNMT.H177N.GET4.siRNAA.Replicate2.Median - GNMT.H177N.Negative.Control.siRNA.Replicate2.Average.Median
+GNMT.H177N.GET4.siRNAA.Replicate3.Corrected.Median <- GNMT.H177N.GET4.siRNAA.Replicate3.Median - GNMT.H177N.Negative.Control.siRNA.Replicate3.Average.Median
+GNMT.H177N.GET4.siRNAA.Average.Corrected.Median <- (GNMT.H177N.GET4.siRNAA.Replicate1.Corrected.Median + GNMT.H177N.GET4.siRNAA.Replicate2.Corrected.Median + GNMT.H177N.GET4.siRNAA.Replicate3.Corrected.Median)/3
+
+GNMT.H177N.GET4.siRNAB.Replicate1.Corrected.Median <- GNMT.H177N.GET4.siRNAB.Replicate1.Median - GNMT.H177N.Negative.Control.siRNA.Replicate1.Average.Median
+GNMT.H177N.GET4.siRNAB.Replicate2.Corrected.Median <- GNMT.H177N.GET4.siRNAB.Replicate2.Median - GNMT.H177N.Negative.Control.siRNA.Replicate2.Average.Median
+GNMT.H177N.GET4.siRNAB.Replicate3.Corrected.Median <- GNMT.H177N.GET4.siRNAB.Replicate3.Median - GNMT.H177N.Negative.Control.siRNA.Replicate3.Average.Median
+GNMT.H177N.GET4.siRNAB.Average.Corrected.Median <- (GNMT.H177N.GET4.siRNAB.Replicate1.Corrected.Median + GNMT.H177N.GET4.siRNAB.Replicate2.Corrected.Median + GNMT.H177N.GET4.siRNAB.Replicate3.Corrected.Median)/3
+
+GNMT.H177N.UBL4A.siRNAA.Replicate1.Corrected.Median <- GNMT.H177N.UBL4A.siRNAA.Replicate1.Median - GNMT.H177N.Negative.Control.siRNA.Replicate1.Average.Median
+GNMT.H177N.UBL4A.siRNAA.Replicate2.Corrected.Median <- GNMT.H177N.UBL4A.siRNAA.Replicate2.Median - GNMT.H177N.Negative.Control.siRNA.Replicate2.Average.Median
+GNMT.H177N.UBL4A.siRNAA.Replicate3.Corrected.Median <- GNMT.H177N.UBL4A.siRNAA.Replicate3.Median - GNMT.H177N.Negative.Control.siRNA.Replicate3.Average.Median
+GNMT.H177N.UBL4A.siRNAA.Average.Corrected.Median <- (GNMT.H177N.UBL4A.siRNAA.Replicate1.Corrected.Median + GNMT.H177N.UBL4A.siRNAA.Replicate2.Corrected.Median + GNMT.H177N.UBL4A.siRNAA.Replicate3.Corrected.Median)/3
+
+GNMT.H177N.UBL4A.siRNAB.Replicate1.Corrected.Median <- GNMT.H177N.UBL4A.siRNAB.Replicate1.Median - GNMT.H177N.Negative.Control.siRNA.Replicate1.Average.Median
+GNMT.H177N.UBL4A.siRNAB.Replicate2.Corrected.Median <- GNMT.H177N.UBL4A.siRNAB.Replicate2.Median - GNMT.H177N.Negative.Control.siRNA.Replicate2.Average.Median
+GNMT.H177N.UBL4A.siRNAB.Replicate3.Corrected.Median <- GNMT.H177N.UBL4A.siRNAB.Replicate3.Median - GNMT.H177N.Negative.Control.siRNA.Replicate3.Average.Median
+GNMT.H177N.UBL4A.siRNAB.Average.Corrected.Median <- (GNMT.H177N.UBL4A.siRNAB.Replicate1.Corrected.Median + GNMT.H177N.UBL4A.siRNAB.Replicate2.Corrected.Median + GNMT.H177N.UBL4A.siRNAB.Replicate3.Corrected.Median)/3
+```
+##Generating a data frame with all of these values
+```{r}
+#Defining a data frame for data that will be used for heat map generation
+
+HeatMap.Table <- data.frame(matrix(nrow = 4, ncol=4))
+colnames(HeatMap.Table) <- c("GNMT-WT siRNA #1", "GNMT-WT siRNA #2", "GNMT-H177N siRNA #1", "GNMT-H177N siRNA #2")
+
+rownames(HeatMap.Table) <- c("BAG6", "UBL4A", "SGTA", "GET4")
+
+HeatMap.Table[1,1] <- GNMT.WT.BAG6.siRNAA.Average.Corrected.Median
+HeatMap.Table[1,2] <- GNMT.WT.BAG6.siRNAB.Average.Corrected.Median
+HeatMap.Table[2,1] <- GNMT.WT.UBL4A.siRNAA.Average.Corrected.Median
+HeatMap.Table[2,2] <- GNMT.WT.UBL4A.siRNAB.Average.Corrected.Median
+HeatMap.Table[3,1] <- GNMT.WT.SGTA.siRNAA.Average.Corrected.Median
+HeatMap.Table[3,2] <- GNMT.WT.SGTA.siRNAB.Average.Corrected.Median
+HeatMap.Table[4,1] <- GNMT.WT.GET4.siRNAA.Average.Corrected.Median
+HeatMap.Table[4,2] <- GNMT.WT.GET4.siRNAB.Average.Corrected.Median
+
+HeatMap.Table[1,3] <- GNMT.H177N.BAG6.siRNAA.Average.Corrected.Median
+HeatMap.Table[1,4] <- GNMT.H177N.BAG6.siRNAB.Average.Corrected.Median
+HeatMap.Table[2,3] <- GNMT.H177N.UBL4A.siRNAA.Average.Corrected.Median
+HeatMap.Table[2,4] <- GNMT.H177N.UBL4A.siRNAB.Average.Corrected.Median
+HeatMap.Table[3,3] <- GNMT.H177N.SGTA.siRNAA.Average.Corrected.Median
+HeatMap.Table[3,4] <- GNMT.H177N.SGTA.siRNAB.Average.Corrected.Median
+HeatMap.Table[4,3] <- GNMT.H177N.GET4.siRNAA.Average.Corrected.Median
+HeatMap.Table[4,4] <- GNMT.H177N.GET4.siRNAB.Average.Corrected.Median
+```
+##Generating the heat map
+```{r}
+##Generating Heat Map
+##First checking minimum and maximum
+HeatMap.Table.Min <- min(HeatMap.Table)
+HeatMap.Table.Max <- max(HeatMap.Table)
+
+heatmap_color_pallate <- colorRampPalette(c('blue3','blue2', 'blue','#8490f7','#d5d9fc','white','#fcd5d5','#f78484','red','red3','red4'))(400)
+breaks <- seq(-1.0, 1.0, length.out = 400)
+heatmap <- pheatmap(HeatMap.Table, color = heatmap_color_pallate, fontsize = 10,breaks = breaks,
+                    cluster_rows = FALSE,
+                    cluster_cols = FALSE,
+                    border_color = NA,
+                    fontsize_row = 18,
+                    fontsize_col = 18)
+```
