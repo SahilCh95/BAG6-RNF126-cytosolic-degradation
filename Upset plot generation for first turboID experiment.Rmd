@@ -1,0 +1,135 @@
+---
+title: "Upset plot generation"
+author: "Sahil Chandhok"
+date: "2026-04-23"
+---
+##Loading in packages
+```{r}
+library(dplyr)
+library(tidyverse)
+library(readxl)
+library(UpSetR)
+```
+##Loading in significant hits for each mutant
+```{r}
+##Reading in mutant turboID hits, these are SAINTq hits and are significant with respect to the wildtype proteins
+
+GNMT.N141S.Hits <- read_xlsx("D:/Sahil Data/MS Data/SAINTq Normalized Runs - January 29th 2025/SC024/Mutant vs Wildtype Comparisons/Adjusted P Values/GNMT-N141S Adjusted P Values.xlsx", sheet=3)
+GNMT.H177N.Hits <- read_xlsx("D:/Sahil Data/MS Data/SAINTq Normalized Runs - January 29th 2025/SC024/Mutant vs Wildtype Comparisons/Adjusted P Values/GNMT-H177N Adjusted P Values.xlsx", sheet=3)
+TPMT.A80P.Hits <- read_xlsx("D:/Sahil Data/MS Data/SAINTq Normalized Runs - January 29th 2025/SC024/Mutant vs Wildtype Comparisons/Adjusted P Values/TPMT-A80P Adjusted P Values.xlsx", sheet =3)
+CBS.L456P.Hits <- read_xlsx("D:/Sahil Data/MS Data/SAINTq Normalized Runs - January 29th 2025/SC024/Mutant vs Wildtype Comparisons/Adjusted P Values/CBS-L456P Adjusted P Values.xlsx", sheet=3)
+ACTB.E364K.Hits <- read_xlsx("D:/Sahil Data/MS Data/SAINTq Normalized Runs - January 29th 2025/SC024/Mutant vs Wildtype Comparisons/Adjusted P Values/ACTB-E364K Adjusted P Values.xlsx", sheet=3)
+AMPD3.A320V.Hits <- read_xlsx("D:/Sahil Data/MS Data/SAINTq Normalized Runs - January 29th 2025/SC024/Mutant vs Wildtype Comparisons/Adjusted P Values/AMPD3-A320V Adjusted P Values.xlsx", sheet=3)
+ASPA.I143F.Hits <- read_xlsx("D:/Sahil Data/MS Data/SAINTq Normalized Runs - January 29th 2025/SC024/Mutant vs Wildtype Comparisons/Adjusted P Values/ASPA-I143F Adjusted P Values.xlsx", sheet=3)
+```
+##Only looking at the hits and making a larger data frame
+```{r}
+##Only looking at the list of proteins
+
+GNMT.N141S.Hits <- GNMT.N141S.Hits %>% select(`Protein Names`)
+GNMT.N141S.Hits$GNMT.N141S <- "Hit"
+
+GNMT.H177N.Hits <- GNMT.H177N.Hits %>% select(`Protein Names`)
+GNMT.H177N.Hits$GNMT.H177N <- "Hit"
+
+TPMT.A80P.Hits <- TPMT.A80P.Hits %>% select(`Protein Names`)
+TPMT.A80P.Hits$TPMT.A80P <- "Hit"
+
+CBS.L456P.Hits <- CBS.L456P.Hits %>% select(`Protein Names`)
+CBS.L456P.Hits$CBS.L456P <- "Hit"
+
+ACTB.E364K.Hits <- ACTB.E364K.Hits %>% select(`Protein Names`)
+ACTB.E364K.Hits$ACTB.E364K <- "Hit"
+
+AMPD3.A320V.Hits <- AMPD3.A320V.Hits %>% select(`Protein Names`)
+AMPD3.A320V.Hits$AMPD3.A320V <- "Hit"
+
+ASPA.I143F.Hits <- ASPA.I143F.Hits %>% select(`Protein Names`)
+ASPA.I143F.Hits$ASPA.I143F <- "Hit"
+
+##Merging all data sets into one data frame
+
+Combined.Table <- list(GNMT.N141S.Hits, GNMT.H177N.Hits, TPMT.A80P.Hits, CBS.L456P.Hits,
+                       ACTB.E364K.Hits, AMPD3.A320V.Hits, ASPA.I143F.Hits)
+Combined.Table <- Combined.Table %>% reduce(full_join)
+```
+## Dividing preys based on number of hits
+```{r}
+filter.na <- function(DF, n=0) {
+  DF[rowSums(is.na(DF))==n,]
+}
+
+Seven.Hits <- filter.na(Combined.Table,0)
+write.csv(Seven.Hits, "D:/Sahil Data/MS Data/SAINTq Normalized Runs - January 29th 2025/SC024/Mutant vs Wildtype Comparisons/Adjusted P Values/Upset Plot - April 13th 2026/Seven.Hits.csv")
+
+Six.Hits <- filter.na(Combined.Table, 1)
+write.csv(Six.Hits, "D:/Sahil Data/MS Data/SAINTq Normalized Runs - January 29th 2025/SC024/Mutant vs Wildtype Comparisons/Adjusted P Values/Upset Plot - April 13th 2026/Six.Hits.csv")
+
+Five.Hits <- filter.na(Combined.Table, 2)
+write.csv(Five.Hits, "D:/Sahil Data/MS Data/SAINTq Normalized Runs - January 29th 2025/SC024/Mutant vs Wildtype Comparisons/Adjusted P Values/Upset Plot - April 13th 2026/Five.Hits.csv")
+
+Four.Hits <- filter.na(Combined.Table, 3)
+write.csv(Four.Hits, "D:/Sahil Data/MS Data/SAINTq Normalized Runs - January 29th 2025/SC024/Mutant vs Wildtype Comparisons/Adjusted P Values/Upset Plot - April 13th 2026/Four.Hits.csv")
+
+Three.Hits <- filter.na(Combined.Table, 4)
+write.csv(Three.Hits, "D:/Sahil Data/MS Data/SAINTq Normalized Runs - January 29th 2025/SC024/Mutant vs Wildtype Comparisons/Adjusted P Values/Upset Plot - April 13th 2026/Three.Hits.csv")
+
+Two.Hits <- filter.na(Combined.Table, 5)
+write.csv(Two.Hits, "D:/Sahil Data/MS Data/SAINTq Normalized Runs - January 29th 2025/SC024/Mutant vs Wildtype Comparisons/Adjusted P Values/Upset Plot - April 13th 2026/Two.Hits.csv")
+
+One.Hit <- filter.na(Combined.Table, 6)
+write.csv(One.Hit, "D:/Sahil Data/MS Data/SAINTq Normalized Runs - January 29th 2025/SC024/Mutant vs Wildtype Comparisons/Adjusted P Values/Upset Plot - April 13th 2026/One.Hits.csv")
+```
+##Making the upset plot, had to calculate these values manually
+```{r}
+##Making the upset plot
+
+Input<-c("GNMT_N141S&GNMT_H177N&TPMT_A80P&CBS_L456P&ACTB_E364K&AMPD3_A320V&ASPA_I143F"=2,
+"GNMT_N141S&GNMT_H177N&TPMT_A80P&CBS_L456P&AMPD3_A320V&ASPA_I143F"=2,
+"GNMT_N141S&GNMT_H177N&TPMT_A80P&CBS_L456P&ACTB_E364K&AMPD3_A320V"=1,
+"GNMT_N141S&GNMT_H177N&CBS_L456P&AMPD3_A320V&ASPA_I143F"=1,
+"GNMT_N141S&GNMT_H177N&CBS_L456P&ACTB_E364K&AMPD3_A320V"=2,
+"GNMT_N141S&GNMT_H177N&TPMT_A80P&CBS_L456P&ASPA_I143F"=1,
+"GNMT_N141S&GNMT_H177N&TPMT_A80P&CBS_L456P&AMPD3_A320V"=11,
+"GNMT_H177N&TPMT_A80P&CBS_L456P&AMPD3_A320V"=3,
+"GNMT_N141S&GNMT_H177N&CBS_L456P&AMPD3_A320V"=9,
+"GNMT_N141S&GNMT_H177N&TPMT_A80P&ASPA_I143F"=2,
+"GNMT_N141S&GNMT_H177N&CBS_L456P&ACTB_E364K"=1,
+"GNMT_N141S&GNMT_H177N&TPMT_A80P&CBS_L456P"=4,
+"GNMT_H177N&CBS_L456P&AMPD3_A320V"=4,
+"GNMT_N141S&GNMT_H177N&CBS_L456P"=7,
+"GNMT_N141S&GNMT_H177N&AMPD3_A320V"=1,
+"GNMT_N141S&GNMT_H177N&ASPA_I143F"=1,
+"GNMT_H177N&TPMT_A80P&CBS_L456P"=1,
+"GNMT_N141S&GNMT_H177N&ACTB_E364K"=1,
+"GNMT_N141S&GNMT_H177N"=18,
+"GNMT_N141S&CBS_L456P"=2,
+"GNMT_H177N&CBS_L456P"=4,
+"GNMT_H177N&AMPD3_A320V"=1,
+"TPMT_A80P&CBS_L456P"=2,
+"TPMT_A80P&ACTB_E364K"=1,
+"TPMT_A80P&AMPD3_A320V"=1,
+"CBS_L456P&AMPD3_A320V"=6,
+"ACTB_E364K&AMPD3_A320V"=1,
+"ACTB_E364K&ASPA_I143F"=2,
+"GNMT_N141S"=2,
+"GNMT_H177N"=2,
+"CBS_L456P"=62,
+"ACTB_E364K"=37,
+"AMPD3_A320V"=37,
+"ASPA_I143F"=12)
+
+Upset.Plot <- upset(fromExpression(Input), 
+              nintersects = 40, 
+              nsets = 8, 
+              order.by = "freq", 
+              decreasing = T, 
+              mb.ratio = c(0.6, 0.4),
+              number.angles = 0, 
+              text.scale = 1.1, 
+              point.size = 2.8, 
+              line.size = 1)
+
+Upset.Plot
+```
+

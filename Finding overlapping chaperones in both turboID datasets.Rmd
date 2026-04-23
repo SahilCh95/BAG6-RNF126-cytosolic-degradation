@@ -1,0 +1,32 @@
+---
+title: "Finding chaperones that were enriched in both turbo-ID MS datasets"
+author: "Sahil Chandhok"
+date: "2026-04-23"
+---
+##Load in your packages
+```{r}
+library(dplyr)
+library(readxl)
+library(tidyverse)
+library(writexl)
+```
+##Loading in a chaperone database; this data set is from https://doi.org/10.1038/s41467-021-22369-9; PDCL3 was also added to this dataset
+```{r}
+Human.Chaperones <- read_xlsx("C:/Users/chand/OneDrive/Desktop/BAG6 and Degron Paper/Human Chaperone List.xlsx")
+Human.Chaperones <- Human.Chaperones %>% select(`Entry Name`, `Protein names`, `Gene Names`)
+colnames(Human.Chaperones) <- c("Protein Names", "Protein Description", "Gene Names")
+```
+##Loading in both turboID datasets and looking for overlaps
+```{r}
+First.Turbo <- read_xlsx("C:/Users/chand/OneDrive/Desktop/BAG6 and Degron Paper/List of Hits.xlsx", sheet =1)
+Second.Turbo <- read_xlsx("C:/Users/chand/OneDrive/Desktop/BAG6 and Degron Paper/List of Hits.xlsx", sheet =2)
+Overlapping.Chaperones <- list(Human.Chaperones, First.Turbo, Second.Turbo)
+Overlapping.Chaperones <- Overlapping.Chaperones %>% reduce(left_join, by = "Protein Names")
+```
+##Saving a non-filtered and filtered file
+```{r}
+write_xlsx(Overlapping.Chaperones, "C:/Users/chand/OneDrive/Desktop/BAG6 and Degron Paper/Overlapping Chaperones.xlsx")
+Overlapping.Chaperones.Filtered <- Overlapping.Chaperones %>%
+  filter(!(is.na(`First turboID Experiment`) & is.na(`Second turboID experiment`)))
+write_xlsx(Overlapping.Chaperones.Filtered, "C:/Users/chand/OneDrive/Desktop/BAG6 and Degron Paper/Overlapping Chaperones Filtered.xlsx")
+```

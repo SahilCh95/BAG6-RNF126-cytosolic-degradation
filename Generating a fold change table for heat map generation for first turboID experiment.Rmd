@@ -1,0 +1,78 @@
+---
+title: "Generating fold change tables for heat maps for turboID experiment"
+author: "Sahil Chandhok"
+date: "2026-04-23"
+---
+##Loading in packages
+```{r}
+library(dplyr)
+library(tidyverse)
+library(readr)
+library(readxl)
+library(janitor)
+library(writexl)
+```
+##Working on chaperones first
+```{r}
+##Doing the chaperones first
+
+Significant.Chaperone.Hits <- read_xlsx("D:/Sahil Data/MS Data/SAINTq Normalized Runs - January 29th 2025/SC024/Mutant vs Wildtype Fold Changes/Heat Map Quality Control Elements/Separating Chaperones and Ubiquitin Hits - Febraury 2026/Significant Chaperones with Gene Names.xlsx")
+
+GNMT.N141S.Fold.Changes <- read_xlsx("D:/Sahil Data/MS Data/SAINTq Normalized Runs - January 29th 2025/SC024/Mutant vs Wildtype Fold Changes/GNMT-N141S Fold Changes.xlsx")
+GNMT.N141S.Fold.Changes <- cbind.data.frame(GNMT.N141S.Fold.Changes$`Protein Names`, GNMT.N141S.Fold.Changes$`LOG2 Fold Change`)
+colnames(GNMT.N141S.Fold.Changes) <- c("Protein Names", "GNMT-N141S Fold Change")
+
+GNMT.H177N.Fold.Changes <- read_xlsx("D:/Sahil Data/MS Data/SAINTq Normalized Runs - January 29th 2025/SC024/Mutant vs Wildtype Fold Changes/GNMT-H177N Fold Changes.xlsx")
+GNMT.H177N.Fold.Changes <- cbind.data.frame(GNMT.H177N.Fold.Changes$`Protein Names`, GNMT.H177N.Fold.Changes$`LOG2 Fold Change`)
+colnames(GNMT.H177N.Fold.Changes) <- c("Protein Names", "GNMT-H177N Fold Change")
+
+TPMT.A80P.Fold.Changes <- read_xlsx("D:/Sahil Data/MS Data/SAINTq Normalized Runs - January 29th 2025/SC024/Mutant vs Wildtype Fold Changes/TPMT-A80P Fold Changes.xlsx")
+TPMT.A80P.Fold.Changes <- cbind.data.frame(TPMT.A80P.Fold.Changes$`Protein Names`, TPMT.A80P.Fold.Changes$`LOG2 Fold Change`)
+colnames(TPMT.A80P.Fold.Changes) <- c("Protein Names", "TPMT-A80P Fold Change")
+
+CBS.L456P.Fold.Changes <- read_xlsx("D:/Sahil Data/MS Data/SAINTq Normalized Runs - January 29th 2025/SC024/Mutant vs Wildtype Fold Changes/CBS-L456P Fold Changes.xlsx")
+CBS.L456P.Fold.Changes <- cbind.data.frame(CBS.L456P.Fold.Changes$`Protein Names`, CBS.L456P.Fold.Changes$`LOG2 Fold Change`)
+colnames(CBS.L456P.Fold.Changes) <- c("Protein Names", "CBS-L456P Fold Change")
+
+ACTB.E364K.Fold.Changes <- read_xlsx("D:/Sahil Data/MS Data/SAINTq Normalized Runs - January 29th 2025/SC024/Mutant vs Wildtype Fold Changes/ACTB-E364K Fold Changes.xlsx")
+ACTB.E364K.Fold.Changes <- cbind.data.frame(ACTB.E364K.Fold.Changes$`Protein Names`, ACTB.E364K.Fold.Changes$`LOG2 Fold Change`)
+colnames(ACTB.E364K.Fold.Changes) <- c("Protein Names", "ACTB-E364K Fold Change")
+
+AMPD3.A320V.Fold.Changes <- read_xlsx("D:/Sahil Data/MS Data/SAINTq Normalized Runs - January 29th 2025/SC024/Mutant vs Wildtype Fold Changes/AMPD3-A320V Fold Changes.xlsx")
+AMPD3.A320V.Fold.Changes <- cbind.data.frame(AMPD3.A320V.Fold.Changes$`Protein Names`, AMPD3.A320V.Fold.Changes$`LOG2 Fold Change`)
+colnames(AMPD3.A320V.Fold.Changes) <- c("Protein Names", "AMPD3-A320V Fold Change")
+
+ASPA.I143F.Fold.Changes <- read_xlsx("D:/Sahil Data/MS Data/SAINTq Normalized Runs - January 29th 2025/SC024/Mutant vs Wildtype Fold Changes/ASPA-I143F Fold Changes.xlsx")
+ASPA.I143F.Fold.Changes <- cbind.data.frame(ASPA.I143F.Fold.Changes$`Protein Names`, ASPA.I143F.Fold.Changes$`LOG2 Fold Change`)
+colnames(ASPA.I143F.Fold.Changes) <- c("Protein Names", "ASPA-I143F Fold Change")
+
+Merged.FoldChange.List <- list(GNMT.N141S.Fold.Changes, GNMT.H177N.Fold.Changes,
+                               TPMT.A80P.Fold.Changes, CBS.L456P.Fold.Changes, ACTB.E364K.Fold.Changes,
+                               AMPD3.A320V.Fold.Changes, ASPA.I143F.Fold.Changes)
+
+Merged.FoldChange.Table <- Merged.FoldChange.List %>% reduce(full_join, by = "Protein Names")
+
+Significant.Chaperone.Hits <- left_join(Significant.Chaperone.Hits, Merged.FoldChange.Table, by = "Protein Names")
+
+Significant.Chaperone.Hits <- Significant.Chaperone.Hits %>% select(-'Protein Names', -Entry, -Description)
+
+Significant.Chaperone.Hits <- t(Significant.Chaperone.Hits)
+Significant.Chaperone.Hits <- data.frame(Significant.Chaperone.Hits)
+Significant.Chaperone.Hits <- Significant.Chaperone.Hits %>%  row_to_names(row_number = 1)
+
+write.csv(Significant.Chaperone.Hits, "D:/Sahil Data/MS Data/SAINTq Normalized Runs - January 29th 2025/SC024/Mutant vs Wildtype Fold Changes/Heat Map Quality Control Elements/Separating Chaperones and Ubiquitin Hits - Febraury 2026/Significant Chaperones with Fold Changes.csv")
+```
+##Working on ubiquitin hits next
+```{r}
+##Moving onto ubiquitin
+
+Significant.Ubiquitin.Hits <- read_xlsx("D:/Sahil Data/MS Data/SAINTq Normalized Runs - January 29th 2025/SC024/Mutant vs Wildtype Fold Changes/Heat Map Quality Control Elements/Separating Chaperones and Ubiquitin Hits - Febraury 2026/Significant Ubiquitin Elements with Gene Names.xlsx")
+Significant.Ubiquitin.Hits <- left_join(Significant.Ubiquitin.Hits, Merged.FoldChange.Table, by = "Protein Names")
+Significant.Ubiquitin.Hits <- Significant.Ubiquitin.Hits %>% select(-'Protein Names', -Entry, -Description)
+
+Significant.Ubiquitin.Hits  <- t(Significant.Ubiquitin.Hits )
+Significant.Ubiquitin.Hits  <- data.frame(Significant.Ubiquitin.Hits )
+Significant.Ubiquitin.Hits  <- Significant.Ubiquitin.Hits %>%  row_to_names(row_number = 1)
+
+write.csv(Significant.Ubiquitin.Hits, "D:/Sahil Data/MS Data/SAINTq Normalized Runs - January 29th 2025/SC024/Mutant vs Wildtype Fold Changes/Heat Map Quality Control Elements/Separating Chaperones and Ubiquitin Hits - Febraury 2026/Significant Ubiquitin Hits with Fold Changes.csv")
+```

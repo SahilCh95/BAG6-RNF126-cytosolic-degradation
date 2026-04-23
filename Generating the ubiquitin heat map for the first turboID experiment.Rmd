@@ -1,0 +1,35 @@
+---
+title: "Generating a ubiquitin heat map for the first turboID experiment"
+author: "Sahil Chandhok"
+date: "2026-04-23"
+---
+##Loading in packages
+```{r}
+library(dplyr)
+library(tidyverse)
+library(readr)
+library(readxl)
+library(pheatmap)
+set.seed(20260205)
+```
+##Loading in heat map tables
+```{r}
+HeatMapData <- read.csv("D:/Sahil Data/MS Data/SAINTq Normalized Runs - January 29th 2025/SC024/Mutant vs Wildtype Fold Changes/Heat Map Quality Control Elements/Separating Chaperones and Ubiquitin Hits - Febraury 2026/Significant Ubiquitin Hits with Fold Changes.csv")
+HeatMapData <- HeatMapData %>% remove_rownames %>% column_to_rownames(var="X")
+Max <- max(HeatMapData)
+Min <- min(HeatMapData)
+
+HeatMapData <- t(HeatMapData)
+```
+##Generating the heat map, custom clustering was applied after generation
+```{r}
+heatmap_color_pallate <- colorRampPalette(c('blue','white', 'red', 'red1', 'red3', 'red4'))(500)
+breaks <- seq(-2, 6.5, length.out = 440)
+pheatmap(HeatMapData, color = heatmap_color_pallate, fontsize = 7.5,breaks = breaks,clustering_distance_rows = "euclidean", 
+         clustering_method = "ward.D", 
+         clustering_distance_cols = "euclidean",
+         clustering_method_cols = "ward.D",
+         border_color = NA,
+         fontsize_row = 18,
+         fontsize_col = 18)
+```

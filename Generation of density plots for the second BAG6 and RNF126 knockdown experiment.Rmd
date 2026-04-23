@@ -1,0 +1,147 @@
+---
+title: "Generation of density plots for the second BAG6 and RNF126 knockdown experiment"
+author: "Sahil Chandhok"
+date: "2026-04-23"
+---
+##Load in your packages
+```{r}
+library(dplyr)
+library(readr)
+library(ggplot2)
+library(gridExtra)
+```
+##Set your working directory
+```{r}
+setwd("D:/Sahil Data/siRNA Knockdown Experiments/April 17th 2026 - Dharmacon siRNA for GNMT/SC082 - Second Experiment/CSV Files")
+```
+##Define your function to calculate the log2(mclover2/mrfp1) values
+```{r}
+file.list <- list.files(patter = ".csv")
+
+mainfunction <- function(filename) {
+  Data<- read_csv(filename)
+  mClover_RFP <- Data$`FITC-A`/Data$`ECD-A`
+  Log2mClover_RFP <- log2(mClover_RFP)
+  Final <- cbind(Data,mClover_RFP,Log2mClover_RFP)
+  FinalNoNAs <- Final[complete.cases(Final),]
+  Path <- paste("D:/Sahil Data/siRNA Knockdown Experiments/April 17th 2026 - Dharmacon siRNA for GNMT/SC082 - Second Experiment/CSV Files/",strsplit(filename, ".csv"),"_analyzed.csv", sep = "" )
+  write.table(FinalNoNAs, Path, sep = ",", row.names = F)
+}
+```
+##Apply the function to your data
+```{r}
+df.list <- lapply(file.list, mainfunction)
+```
+###Load in the analyzed data; there were two replicates for each sample here, we have shown both in the paper
+```{r}
+GNMT.WT.NTC.Rep1 <-  read.csv(paste('export_02-Well-A1_RFP Gate_analyzed.csv',sep=''))
+GNMT.WT.BAG6.Rep1 <- read.csv(paste('export_02-Well-B1_RFP Gate_analyzed.csv',sep=''))
+GNMT.WT.RNF126.Rep1 <- read.csv(paste('export_02-Well-C1_RFP Gate_analyzed.csv',sep=''))
+
+GNMT.H177N.NTC.Rep1 <-  read.csv(paste('export_02-Well-A2_RFP Gate_analyzed.csv',sep=''))
+GNMT.H177N.BAG6.Rep1 <- read.csv(paste('export_02-Well-B2_RFP Gate_analyzed.csv',sep=''))
+GNMT.H177N.RNF126.Rep1 <- read.csv(paste('export_02-Well-C2_RFP Gate_analyzed.csv',sep=''))
+
+GNMT.WT.NTC.Rep2 <-  read.csv(paste('export_02-Well-D1_RFP Gate_analyzed.csv',sep=''))
+GNMT.WT.BAG6.Rep2 <- read.csv(paste('export_02-Well-E1_RFP Gate_analyzed.csv',sep=''))
+GNMT.WT.RNF126.Rep2 <- read.csv(paste('export_02-Well-F1_RFP Gate_analyzed.csv',sep=''))
+
+GNMT.H177N.NTC.Rep2 <-  read.csv(paste('export_02-Well-D2_RFP Gate_analyzed.csv',sep=''))
+GNMT.H177N.BAG6.Rep2 <- read.csv(paste('export_02-Well-E2_RFP Gate_analyzed.csv',sep=''))
+GNMT.H177N.RNF126.Rep2 <- read.csv(paste('export_02-Well-F2_RFP Gate_analyzed.csv',sep=''))
+
+GNMT.WT.NTC.Rep1$siRNA <- "NTC"
+GNMT.WT.BAG6.Rep1$siRNA <- "BAG6"
+GNMT.WT.RNF126.Rep1$siRNA <- "RNF126"
+
+GNMT.WT.NTC.Rep2$siRNA <- "NTC"
+GNMT.WT.BAG6.Rep2$siRNA <- "BAG6"
+GNMT.WT.RNF126.Rep2$siRNA <- "RNF126"
+
+GNMT.H177N.NTC.Rep1$siRNA <- "NTC"
+GNMT.H177N.BAG6.Rep1$siRNA <- "BAG6"
+GNMT.H177N.RNF126.Rep1$siRNA <- "RNF126"
+
+GNMT.H177N.NTC.Rep2$siRNA <- "NTC"
+GNMT.H177N.BAG6.Rep2$siRNA <- "BAG6"
+GNMT.H177N.RNF126.Rep2$siRNA <- "RNF126"
+
+GNMT.WT.Rep1 <- rbind(GNMT.WT.NTC.Rep1, GNMT.WT.BAG6.Rep1, GNMT.WT.RNF126.Rep1)
+GNMT.WT.Rep2 <- rbind(GNMT.WT.NTC.Rep2, GNMT.WT.BAG6.Rep2, GNMT.WT.RNF126.Rep2)
+GNMT.H177N.Rep1 <- rbind(GNMT.H177N.NTC.Rep1, GNMT.H177N.BAG6.Rep1, GNMT.H177N.RNF126.Rep1)
+GNMT.H177N.Rep2 <- rbind(GNMT.H177N.NTC.Rep2, GNMT.H177N.BAG6.Rep2, GNMT.H177N.RNF126.Rep2)
+```
+##Generate your density plot
+```{r}
+GNMT.WT.Rep1.Histogram <- ggplot(GNMT.WT.Rep1, aes(Log2mClover_RFP, linetype = siRNA, color = siRNA, fill = siRNA)) +
+  geom_density(adjust = 1/2, alpha=0.1, linewidth = 1) + 
+  scale_linetype_manual(values = c("solid", "dashed", "solid")) +
+  
+  scale_color_manual(values=c("#D20103", "#000000", "#FE9900")) +
+  
+  scale_fill_manual(values=c("#D20103","#000000","#FE9900")) +
+  coord_fixed(ratio=8) +
+  xlim(-4,2) +
+  ylim(0,1) +
+  theme_classic(base_size = 16) +
+  theme(legend.position = 'right', legend.text = element_text(size=10)) + 
+  ylab('Proportion of cells') +
+  xlab('Log2(mClover/RFP)') +
+  ggtitle("GNMT-WT Experiment 2 Replicate 1")
+
+GNMT.WT.Rep1.Histogram
+
+GNMT.WT.Rep2.Histogram <- ggplot(GNMT.WT.Rep2, aes(Log2mClover_RFP, linetype = siRNA, color = siRNA, fill = siRNA)) +
+  geom_density(adjust = 1/2, alpha=0.1, linewidth = 1) + 
+  scale_linetype_manual(values = c("solid", "dashed", "solid")) +
+  
+  scale_color_manual(values=c("#D20103", "#000000", "#FE9900")) +
+  
+  scale_fill_manual(values=c("#D20103","#000000","#FE9900")) +
+  coord_fixed(ratio=8) +
+  xlim(-4,2) +
+  ylim(0,1) +
+  theme_classic(base_size = 16) +
+  theme(legend.position = 'right', legend.text = element_text(size=10)) + 
+  ylab('Proportion of cells') +
+  xlab('Log2(mClover/RFP)') +
+  ggtitle("GNMT-WT Experiment 2 Replicate 2")
+
+GNMT.WT.Rep2.Histogram
+
+GNMT.H177N.Rep1.Histogram <- ggplot(GNMT.H177N.Rep1, aes(Log2mClover_RFP, linetype = siRNA, color = siRNA, fill = siRNA)) +
+  geom_density(adjust = 1/2, alpha=0.1, linewidth = 1) + 
+  scale_linetype_manual(values = c("solid", "dashed", "solid")) +
+  
+  scale_color_manual(values=c("#D20103", "#000000", "#FE9900")) +
+  
+  scale_fill_manual(values=c("#D20103","#000000","#FE9900")) +
+  coord_fixed(ratio=8) +
+  xlim(-7,-1) +
+  ylim(0,1) +
+  theme_classic(base_size = 16) +
+  theme(legend.position = 'right', legend.text = element_text(size=10)) + 
+  ylab('Proportion of cells') +
+  xlab('Log2(mClover/RFP)') +
+  ggtitle("GNMT-H177N Experiment 2 Replicate 1")
+
+GNMT.H177N.Rep1.Histogram
+
+GNMT.H177N.Rep2.Histogram <- ggplot(GNMT.H177N.Rep2, aes(Log2mClover_RFP, linetype = siRNA, color = siRNA, fill = siRNA)) +
+  geom_density(adjust = 1/2, alpha=0.1, linewidth = 1) + 
+  scale_linetype_manual(values = c("solid", "dashed", "solid")) +
+  
+  scale_color_manual(values=c("#D20103", "#000000", "#FE9900")) +
+  
+  scale_fill_manual(values=c("#D20103","#000000","#FE9900")) +
+  coord_fixed(ratio=8) +
+  xlim(-7,-1) +
+  ylim(0,1) +
+  theme_classic(base_size = 16) +
+  theme(legend.position = 'right', legend.text = element_text(size=10)) + 
+  ylab('Proportion of cells') +
+  xlab('Log2(mClover/RFP)') +
+  ggtitle("GNMT-H177N Experiment 2 Replicate 2")
+
+GNMT.H177N.Rep2.Histogram
+```

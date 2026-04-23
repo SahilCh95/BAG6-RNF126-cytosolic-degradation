@@ -1,0 +1,35 @@
+---
+title: "AMPD3-A320V Volcano plot generation"
+author: "Sahil Chandhok"
+date: "2026-04-23"
+---
+##Loading in packages
+```{r}
+library(tidyverse)
+library(RColorBrewer)
+library(ggrepel)
+library(dplyr)
+library(readxl)
+```
+##Loading in data
+```{r}
+AMPD3.A320V.Volcano.Data <- read_xlsx("D:/Sahil Data/MS Data/SAINTq Normalized Runs - January 29th 2025/SC024/Mutant vs Wildtype Comparisons/Adjusted P Values/Volcano Plot for AMPD3-A320V/AMPD3-A320V Adjusted P Values.xlsx")
+```
+##Generating volcano plot
+```{r}
+AMPD3.A320V.Volcano.Data$Category <- ifelse(AMPD3.A320V.Volcano.Data$`LOG2 Fold Change` >= 1.0 & AMPD3.A320V.Volcano.Data$Adjusted.PValue < 0.05, "Enriched in A320V Mutant", 
+                                           ifelse(AMPD3.A320V.Volcano.Data$`LOG2 Fold Change` <= -1.0 & AMPD3.A320V.Volcano.Data$Adjusted.PValue < 0.05, "Depleted in A320V Mutant", "Not Significant"))
+
+ggplot(data = AMPD3.A320V.Volcano.Data, aes(x = `LOG2 Fold Change`, y = -log10(Adjusted.PValue), col = Category, label = `Protein Names`)) +
+  geom_vline(xintercept = c(-1.0, 1.0), col = "black", linetype = 'dashed') +
+  geom_hline(yintercept = -log10(0.05), col = "black", linetype = 'dashed') +
+  geom_point(size = 1) +
+  scale_color_manual(values = c("blue", "red", "grey")) + 
+  geom_text_repel(force = 2, max.overlaps = 8) +
+  theme_set(theme_classic(base_size = 20) +
+              theme(
+                axis.title.y = element_text(face = "bold", margin = margin(0,20,0,0), size = rel(1.1), color = 'black'),
+                axis.title.x = element_text(hjust = 0.5, face = "bold", margin = margin(20,0,0,0), size = rel(1.1), color = 'black'),
+                plot.title = element_text(hjust = 0.5)
+              ))
+```

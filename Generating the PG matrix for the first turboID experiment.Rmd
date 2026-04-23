@@ -1,0 +1,36 @@
+---
+title: "Generation of PG matrix for first turboID experiment"
+author: "Sahil Chandhok"
+date: "2026-04-23"
+---
+##Loading in packages
+```{r}
+library(arrow)
+library(reshape2)
+```
+##Defining a function to generate the PG matrix
+```{r}
+pivot <- function(df, file.header, id.header, quantity.header) {
+  df <- unique(df[,c(file.header, id.header, quantity.header)])
+  melted <- as.data.frame(melt(df, id.vars = c(file.header, id.header), measure.vars = c(quantity.header)))
+  melted$value[which(melted$value == 0)] <- NA
+  piv <- dcast(melted, as.formula(paste0(id.header,'~',file.header)), value.var = "value") 
+  rownames(piv) <- piv[[1]]
+  piv[,1] <- NULL
+  as.matrix(piv)
+}
+```
+##Loading the DIA-NN output, filtering and applying the function
+```{r}
+SC024.Data <- read_parquet("D:/Sahil Data/MS Data/SC024/DIA-NN/DIA-NN 1.9.2/January 9th 2025/January 9th 2025 - Search with Optimized Mass Accuracy/January 9th 2025 - SC024 - Optimized Mass Accuracies.parquet")
+
+PG.Matrix <- SC024.Data[SC024.Data$Q.Value <= 0.01 & SC024.Data$PG.Q.Value <= 0.05 & 
+                          SC024.Data$Lib.Q.Value <= 0.01 & SC024.Data$Lib.PG.Q.Value <= 0.01,]
+
+PG.Matrix <- pivot(PG.Matrix, 'Run', 'Protein.Names', 'PG.MaxLFQ')
+
+PG.Matrix <- data.frame(PG.Matrix)
+
+write.csv(PG.Matrix,"D:/Sahil Data/MS Data/SAINTq Normalized Runs - January 29th 2025/SC024/SC024 Protein Group Matrix/SC024 PG Matrix (With Contaminants).csv")
+```
+

@@ -1,0 +1,93 @@
+---
+title: "Finding significant chaperone and ubiquitin hits in first turboID experiment"
+author: "Sahil Chandhok"
+date: "2026-04-23"
+---
+##Loading in packages
+```{r}
+library(dplyr)
+library(tidyverse)
+library(readr)
+library(readxl)
+library(janitor)
+library(writexl)
+```
+##Loading in significant hits for all mutants
+```{r}
+##Loading in significant hits from SC024
+
+GNMT.N141S.Hits <- read_xlsx("D:/Sahil Data/MS Data/SAINTq Normalized Runs - January 29th 2025/SC024/Mutant vs Wildtype Comparisons/Adjusted P Values/GNMT-N141S Adjusted P Values.xlsx",
+                             sheet =3)
+GNMT.N141S.Hits <- GNMT.N141S.Hits %>% select(`Protein Names`)
+
+GNMT.H177N.Hits <- read_xlsx("D:/Sahil Data/MS Data/SAINTq Normalized Runs - January 29th 2025/SC024/Mutant vs Wildtype Comparisons/Adjusted P Values/GNMT-H177N Adjusted P Values.xlsx",
+                             sheet =3)
+GNMT.H177N.Hits <- GNMT.H177N.Hits %>% select(`Protein Names`)
+
+TPMT.A80P.Hits <- read_xlsx("D:/Sahil Data/MS Data/SAINTq Normalized Runs - January 29th 2025/SC024/Mutant vs Wildtype Comparisons/Adjusted P Values/TPMT-A80P Adjusted P Values.xlsx",
+                             sheet =3)
+TPMT.A80P.Hits <- TPMT.A80P.Hits %>% select(`Protein Names`)
+
+CBS.L456P.Hits <- read_xlsx("D:/Sahil Data/MS Data/SAINTq Normalized Runs - January 29th 2025/SC024/Mutant vs Wildtype Comparisons/Adjusted P Values/CBS-L456P Adjusted P Values.xlsx",
+                             sheet =3)
+CBS.L456P.Hits <- CBS.L456P.Hits %>% select(`Protein Names`)
+
+ACTB.E364K.Hits <- read_xlsx("D:/Sahil Data/MS Data/SAINTq Normalized Runs - January 29th 2025/SC024/Mutant vs Wildtype Comparisons/Adjusted P Values/ACTB-E364K Adjusted P Values.xlsx",
+                             sheet =3)
+ACTB.E364K.Hits <- ACTB.E364K.Hits %>% select(`Protein Names`)
+
+AMPD3.A320V.Hits <- read_xlsx("D:/Sahil Data/MS Data/SAINTq Normalized Runs - January 29th 2025/SC024/Mutant vs Wildtype Comparisons/Adjusted P Values/AMPD3-A320V Adjusted P Values.xlsx",
+                             sheet =3)
+AMPD3.A320V.Hits <- AMPD3.A320V.Hits %>% select(`Protein Names`)
+
+ASPA.I143F.Hits <- read_xlsx("D:/Sahil Data/MS Data/SAINTq Normalized Runs - January 29th 2025/SC024/Mutant vs Wildtype Comparisons/Adjusted P Values/ASPA-I143F Adjusted P Values.xlsx",
+                              sheet =3)
+ASPA.I143F.Hits <- ASPA.I143F.Hits %>% select(`Protein Names`)
+
+##Merging everything into single list
+
+Significant.Hits <- rbind(GNMT.N141S.Hits, GNMT.H177N.Hits,
+                          TPMT.A80P.Hits, CBS.L456P.Hits,
+                          ACTB.E364K.Hits,AMPD3.A320V.Hits,
+                          ASPA.I143F.Hits)
+
+Significant.Hits <- Significant.Hits %>% distinct(.keep_all = TRUE)
+```
+##Loading in chaperone database, this dataset is from - 10.1038/s41467-021-22369-9
+```{r}
+##Loading human chaperone database
+Human.Chaperones <- read_xlsx("D:/Sahil Data/MS Data/SAINTq Normalized Runs - January 29th 2025/SC024/Mutant vs Wildtype Fold Changes/Heat Map Quality Control Elements/Separating Chaperones and Ubiquitin Hits - Febraury 2026/Human Chaperone List.xlsx")
+Human.Chaperones <- Human.Chaperones %>% select(`Entry Name`)
+
+colnames(Human.Chaperones) <- "Protein Names"
+
+Significant.Chaperones <- intersect(Significant.Hits, Human.Chaperones)
+
+Significant.Chaperones[49,1] <- "PDCL3_HUMAN"
+
+##Save this list
+write_xlsx(Significant.Chaperones, "D:/Sahil Data/MS Data/SAINTq Normalized Runs - January 29th 2025/SC024/Mutant vs Wildtype Fold Changes/Heat Map Quality Control Elements/Separating Chaperones and Ubiquitin Hits - Febraury 2026/Significant Chaperones.xlsx")
+```
+##Loading in a curated ubiquitin dataset
+```{r}
+##Moving onto E3 ligases and DUBS
+
+Human.E3.Ligases <- read_xlsx("D:/Sahil Data/MS Data/SAINTq Normalized Runs - January 29th 2025/SC024/Mutant vs Wildtype Fold Changes/Heat Map Quality Control Elements/Separating Chaperones and Ubiquitin Hits - Febraury 2026/Human E3 Ligases.xlsx")
+Human.E3.Ligases <- Human.E3.Ligases %>% select(`Entry Name`)
+colnames(Human.E3.Ligases) <- "Protein Names"
+
+Human.DUBS <- read_xlsx("D:/Sahil Data/MS Data/SAINTq Normalized Runs - January 29th 2025/SC024/Mutant vs Wildtype Fold Changes/Heat Map Quality Control Elements/Separating Chaperones and Ubiquitin Hits - Febraury 2026/Human DUBs.xlsx")
+Human.DUBS <- Human.DUBS %>% select(`Entry Name`)
+colnames(Human.DUBS) <- "Protein Names"
+
+Human.Ubiquitin <- rbind(Human.E3.Ligases, Human.DUBS)
+
+Human.Ubiquitin <- Human.Ubiquitin %>% distinct(.keep_all = TRUE)
+
+Significant.Ubiquitin.Hits <- intersect(Significant.Hits,Human.Ubiquitin)
+
+Significant.Ubiquitin.Hits[15,1] <- "SKP1_HUMAN"
+Significant.Ubiquitin.Hits[16,1] <- "CYBP_HUMAN"
+
+write_xlsx(Significant.Ubiquitin.Hits, "D:/Sahil Data/MS Data/SAINTq Normalized Runs - January 29th 2025/SC024/Mutant vs Wildtype Fold Changes/Heat Map Quality Control Elements/Separating Chaperones and Ubiquitin Hits - Febraury 2026/Significant Ubiquitin Elements.xlsx")
+```

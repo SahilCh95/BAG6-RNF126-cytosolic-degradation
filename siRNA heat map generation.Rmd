@@ -1,0 +1,44 @@
+---
+title: "siRNA heat map generation"
+author: "Sahil Chandhok"
+date: "2026-04-23"
+---
+##Loading in packages
+```{r}
+library(dplyr)
+library(tidyverse)
+library(readr)
+library(pheatmap)
+library(stats)
+library(readxl)
+library(janitor)
+set.seed(20260417)
+```
+##Loading in the log2(mclover/mrfp1) dataframe; these values are relative to the respective negative controls
+```{r}
+##Loading in data table
+HeatMap.Table <- read.csv("C:/Users/chand/OneDrive/Desktop/BAG6 and Degron Paper/DataTable for April 17th 2026 siRNA Heat map.csv")
+HeatMap.Table <- HeatMap.Table %>% column_to_rownames(var = "X")
+HeatMap.Table <- data.frame(HeatMap.Table)
+
+HeatMap.Table <- HeatMap.Table %>% mutate(across(everything(), as.numeric))
+```
+##Generating the heat map
+```{r}
+##Generating Heat Map
+##First checking minimum and maximum
+HeatMap.Table.Min <- min(HeatMap.Table)
+HeatMap.Table.Max <- max(HeatMap.Table)
+
+
+
+heatmap_color_pallate <- colorRampPalette(c('blue2', 'blue','#8490f7','#d5d9fc','white','#fcd5d5','#f78484','red','red2'))(400)
+breaks <- seq(-1.0, 1.0, length.out = 400)
+heatmap <- pheatmap(HeatMap.Table, color = heatmap_color_pallate, fontsize = 10,breaks = breaks,
+                    cluster_cols = FALSE,
+                    cluster_rows = FALSE,
+                    border_color = NA,
+                    fontsize_row = 18,
+                    fontsize_col = 20)
+```
+

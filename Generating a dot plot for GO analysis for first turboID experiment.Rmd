@@ -1,0 +1,165 @@
+---
+title: "GO dot plot generation"
+author: "Sahil Chandhok"
+date: "2026-04-23"
+---
+##Loading in packages
+```{r}
+library(ggplot2)
+library(dplyr)
+library(tidyverse)
+library(readxl)
+```
+##GO analyses were performed in DAVID and functional annotation files were downloaded; these datasets were then loaded in
+```{r}
+All.Mutant.Hits <- read_xlsx("C:/Users/chand/OneDrive/Desktop/BAG6 and Degron Paper/GO Analyses (DAVID)/DAVID GO - Functional Annotation Chart/DAVIDChartReport_All hits of first turboID experiment_2026-04-18.xlsx")
+All.Mutant.Hits <- All.Mutant.Hits %>% select(Term, Count, Benjamini, `Fold Enrichment`)
+All.Mutant.Hits$Count <- as.numeric(All.Mutant.Hits$Count)
+All.Mutant.Hits$Benjamini <- as.numeric(All.Mutant.Hits$Benjamini)
+All.Mutant.Hits.Significant <- filter(All.Mutant.Hits, Count >= 5 & Benjamini < 0.05)
+
+GNMT.N141S.Hits <- read_xlsx("C:/Users/chand/OneDrive/Desktop/BAG6 and Degron Paper/GO Analyses (DAVID)/DAVID GO - Functional Annotation Chart/DAVIDChartReport_GNMT_N141S_2026-04-18.xlsx")
+GNMT.N141S.Hits <- GNMT.N141S.Hits %>% select(Term, Count, Benjamini, `Fold Enrichment`)
+GNMT.N141S.Hits$Count <- as.numeric(GNMT.N141S.Hits$Count)
+GNMT.N141S.Hits$Benjamini <- as.numeric(GNMT.N141S.Hits$Benjamini)
+GNMT.N141S.Hits.Significant <- filter(GNMT.N141S.Hits, Count >= 5 & Benjamini < 0.05)
+
+GNMT.H177N.Hits <- read_xlsx("C:/Users/chand/OneDrive/Desktop/BAG6 and Degron Paper/GO Analyses (DAVID)/DAVID GO - Functional Annotation Chart/DAVIDChartReport_GNMT_H177N_2026-04-18.xlsx")
+GNMT.H177N.Hits <- GNMT.H177N.Hits %>% select(Term, Count, Benjamini, `Fold Enrichment`)
+GNMT.H177N.Hits$Count <- as.numeric(GNMT.H177N.Hits$Count)
+GNMT.H177N.Hits$Benjamini <- as.numeric(GNMT.H177N.Hits$Benjamini)
+GNMT.H177N.Hits.Significant <- filter(GNMT.H177N.Hits, Count >= 5 & Benjamini < 0.05)
+
+TPMT.A80P.Hits <- read_xlsx("C:/Users/chand/OneDrive/Desktop/BAG6 and Degron Paper/GO Analyses (DAVID)/DAVID GO - Functional Annotation Chart/DAVIDChartReport_TPMT_A80P_2026-04-18.xlsx")
+TPMT.A80P.Hits <- TPMT.A80P.Hits %>% select(Term, Count, Benjamini, `Fold Enrichment`)
+TPMT.A80P.Hits$Count <- as.numeric(TPMT.A80P.Hits$Count)
+TPMT.A80P.Hits$Benjamini <- as.numeric(TPMT.A80P.Hits$Benjamini)
+TPMT.A80P.Hits.Significant <- filter(TPMT.A80P.Hits, Count >= 5 & Benjamini < 0.05)
+
+CBS.L456P.Hits <- read_xlsx("C:/Users/chand/OneDrive/Desktop/BAG6 and Degron Paper/GO Analyses (DAVID)/DAVID GO - Functional Annotation Chart/DAVIDChartReport_CBS_L456P_2026-04-18.xlsx")
+CBS.L456P.Hits <- CBS.L456P.Hits %>% select(Term, Count, Benjamini, `Fold Enrichment`)
+CBS.L456P.Hits$Count <- as.numeric(CBS.L456P.Hits$Count)
+CBS.L456P.Hits$Benjamini <- as.numeric(CBS.L456P.Hits$Benjamini)
+CBS.L456P.Hits.Significant <- filter(CBS.L456P.Hits, Count >= 5 & Benjamini < 0.05)
+
+ACTB.E364K.Hits <- read_xlsx("C:/Users/chand/OneDrive/Desktop/BAG6 and Degron Paper/GO Analyses (DAVID)/DAVID GO - Functional Annotation Chart/DAVIDChartReport_ACTB_E364K_2026-04-18.xlsx")
+ACTB.E364K.Hits <- ACTB.E364K.Hits %>% select(Term, Count, Benjamini, `Fold Enrichment`)
+ACTB.E364K.Hits$Count <- as.numeric(ACTB.E364K.Hits$Count)
+ACTB.E364K.Hits$Benjamini <- as.numeric(ACTB.E364K.Hits$Benjamini)
+ACTB.E364K.Hits.Significant <- filter(ACTB.E364K.Hits, Count >= 5 & Benjamini < 0.05)
+
+AMPD3.A320V.Hits <- read_xlsx("C:/Users/chand/OneDrive/Desktop/BAG6 and Degron Paper/GO Analyses (DAVID)/DAVID GO - Functional Annotation Chart/DAVIDChartReport_AMPD3_A320V_2026-04-18.xlsx")
+AMPD3.A320V.Hits <- AMPD3.A320V.Hits %>% select(Term, Count, Benjamini, `Fold Enrichment`)
+AMPD3.A320V.Hits$Count <- as.numeric(AMPD3.A320V.Hits$Count)
+AMPD3.A320V.Hits$Benjamini <- as.numeric(AMPD3.A320V.Hits$Benjamini)
+AMPD3.A320V.Hits.Significant <- filter(AMPD3.A320V.Hits, Count >= 5 & Benjamini < 0.05)
+
+ASPA.I143F.Hits <- read_xlsx("C:/Users/chand/OneDrive/Desktop/BAG6 and Degron Paper/GO Analyses (DAVID)/DAVID GO - Functional Annotation Chart/DAVIDChartReport_ASPA_I143F_2026-04-18.xlsx")
+ASPA.I143F.Hits <- ASPA.I143F.Hits %>% select(Term, Count, Benjamini, `Fold Enrichment`)
+ASPA.I143F.Hits$Count <- as.numeric(ASPA.I143F.Hits$Count)
+ASPA.I143F.Hits$Benjamini <- as.numeric(ASPA.I143F.Hits$Benjamini)
+ASPA.I143F.Hits.Significant <- filter(ASPA.I143F.Hits, Count >= 5 & Benjamini < 0.05)
+```
+##Making a dataframe of GO terms significant in at least one mutant sample
+```{r}
+#List of GO terms which are significant in at least one mutant
+
+Significant.Hits <- rbind(All.Mutant.Hits.Significant, GNMT.N141S.Hits.Significant,
+                          GNMT.H177N.Hits.Significant, TPMT.A80P.Hits.Significant,
+                          CBS.L456P.Hits.Significant, ACTB.E364K.Hits.Significant,
+                          AMPD3.A320V.Hits.Significant, ASPA.I143F.Hits.Significant)
+Significant.Hits <- Significant.Hits %>% select(Term)
+Significant.Hits <- Significant.Hits %>% distinct()
+
+##Filtering data based on significant hits
+
+All.Hits.PlotData <- left_join(Significant.Hits, All.Mutant.Hits, by = "Term")
+All.Hits.PlotData$Sample <- "Sample A Full Dataset"
+All.Hits.PlotData <- All.Hits.PlotData %>% distinct()
+
+GNMT.N141S.PlotData <- left_join(Significant.Hits, GNMT.N141S.Hits, by = "Term")
+GNMT.N141S.PlotData$Sample <- "Sample B GNMT-N141S"
+GNMT.N141S.PlotData <- GNMT.N141S.PlotData %>% distinct()
+
+GNMT.H177N.PlotData <- left_join(Significant.Hits, GNMT.H177N.Hits, by = "Term")
+GNMT.H177N.PlotData$Sample <- "Sample C GNMT-H177N"
+GNMT.H177N.PlotData <- GNMT.H177N.PlotData %>% distinct()
+
+TPMT.A80P.PlotData <- left_join(Significant.Hits, TPMT.A80P.Hits, by = "Term")
+TPMT.A80P.PlotData$Sample <- "Sample D TPMT-A80P"
+TPMT.A80P.PlotData <- TPMT.A80P.PlotData %>% distinct()
+
+CBS.L456P.PlotData <- left_join(Significant.Hits, CBS.L456P.Hits, by = "Term")
+CBS.L456P.PlotData$Sample <- "Sample E CBS-L456P"
+CBS.L456P.PlotData <- CBS.L456P.PlotData %>% distinct()
+
+ACTB.E364K.PlotData <- left_join(Significant.Hits, ACTB.E364K.Hits, by = "Term")
+ACTB.E364K.PlotData$Sample <- "Sample F ACTB-E364K"
+ACTB.E364K.PlotData <- ACTB.E364K.PlotData %>% distinct()
+
+AMPD3.A320V.PlotData <- left_join(Significant.Hits, AMPD3.A320V.Hits, by = "Term")
+AMPD3.A320V.PlotData$Sample <- "Sample G AMPD3-A320V"
+AMPD3.A320V.PlotData <- AMPD3.A320V.PlotData %>% distinct()
+
+ASPA.I143F.PlotData <- left_join(Significant.Hits, ASPA.I143F.Hits, by = "Term")
+ASPA.I143F.PlotData$Sample <- "Sample H ASPA-I143F"
+ASPA.I143F.PlotData <- ASPA.I143F.PlotData %>% distinct()
+```
+##Merging the data into a single dataframe and miscellaneous clean-up
+```{r}
+##Merging plot data
+
+Plot.Data <- rbind(All.Hits.PlotData, GNMT.N141S.PlotData, GNMT.H177N.PlotData,
+                   TPMT.A80P.PlotData, CBS.L456P.PlotData, ACTB.E364K.PlotData,
+                   AMPD3.A320V.PlotData, ASPA.I143F.PlotData)
+
+Plot.Data <- Plot.Data %>%
+  mutate(Count = if_else(is.na(Count), 0, Count))
+
+Plot.Data <- Plot.Data %>%
+  mutate(Benjamini = if_else(is.na(Benjamini), 1.0, Benjamini))
+
+Plot.Data <- Plot.Data %>%
+  mutate(`Fold Enrichment` = if_else(is.na(`Fold Enrichment`), 1.0, `Fold Enrichment`))
+
+Plot.Data$Stroke.Value <- ifelse(Plot.Data$Benjamini < 0.05, 2, 0)
+```
+##In our GO plot we have only shown a few terms, these were selected manually
+```{r}
+##Only selecting specific GO Terms
+
+GO.Terms <- c("protein folding", "Ubl conjugation", "peptidyl-prolyl cis-trans isomerase activity",
+              "Prion disease","centrosome","protein folding in endoplasmic reticulum",
+              "mitochondrial translation")
+
+Plot.Data.Filtered <- Plot.Data %>%
+  filter(Term %in% GO.Terms)
+
+write.csv(Plot.Data.Filtered,"C:/Users/chand/OneDrive/Desktop/BAG6 and Degron Paper/GO Analyses (DAVID)/DAVID GO - Functional Annotation Chart/Table.DotPlot.csv")
+```
+##We had to make a few manual edits, and now loading the data back in and generating the plot
+```{r}
+##Making GO Dot Plot; did this after exporting previous data, editing and now will reload it
+
+Plot.Data.Filtered <- read.csv("C:/Users/chand/OneDrive/Desktop/BAG6 and Degron Paper/GO Analyses (DAVID)/DAVID GO - Functional Annotation Chart/Table.DotPlot - No ER.csv")
+
+ggplot(data = Plot.Data.Filtered, aes(x = Sample, 
+                                      y = Term,
+                                      fill = Fold.Enrichment, 
+                                      size = Count)) +
+  geom_point(shape = 21,
+             colour = "black",
+             aes(stroke = Stroke.Value)) +
+  scale_size(range = c(3,15)) +
+  scale_fill_gradient(name = "Fold.Enrichment", low = "white", high = "red") +
+  theme_minimal(base_size = 13) +
+  theme(
+    axis.text.x = element_text(angle = 30, hjust = 1),
+    panel.grid.major.x = element_blank()
+  ) +
+  theme_bw()+
+  ylab("GO Term") +
+  xlab("Sample") +
+  ggtitle("GO Term Dot Plot")
+```
+

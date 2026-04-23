@@ -1,0 +1,243 @@
+---
+title: "Normalization and imputation of the PG matrix for the second turboID experiment"
+author: "Sahil Chandhok"
+date: "2026-04-23"
+---
+##Loading in packages
+```{r}
+library(readxl)
+library(writexl)
+library(dplyr)
+library(tidyverse)
+library(tidyr)
+library(imputeLCMD)
+library(tibble)
+set.seed(20250131)
+```
+##Loading in the data
+```{r}
+SC042.PG.Matrix <- read_xlsx("D:/Sahil Data/MS Data/SAINTq Normalized Runs - January 29th 2025/SC042/SC042 Protein Group Matrix/SC042 Protein Matrix.xlsx")
+
+SC042.PG.Matrix[SC042.PG.Matrix == 0] <- NA
+```
+##Imputing missing values
+```{r}
+##Data Imputation
+
+p.imp <- impute.MinProb(SC042.PG.Matrix[1:nrow(SC042.PG.Matrix), 
+                                        2:ncol(SC042.PG.Matrix)], 
+                        q = 0.03, 
+                        tune.sigma = 0.005)
+
+SC042.PG.Matrix <- cbind(SC042.PG.Matrix[1], p.imp)
+```
+##Median normalization of data
+```{r}
+##Calculating Median Values
+
+Median.Values <- lapply(SC042.PG.Matrix[2:65], median, na.rm = TRUE)
+Median.Values <- data.frame(Median.Values)
+
+Average.Median <- rowMeans(Median.Values)
+
+##Clone A Pulldown 1
+SC042.PG.Matrix$`RLuc Clone A Replicate 1 Pulldown 1` <- SC042.PG.Matrix$`RLuc Clone A Replicate 1 Pulldown 1`/Median.Values$RLuc.Clone.A.Replicate.1.Pulldown.1
+SC042.PG.Matrix$`RLuc Clone A Replicate 1 Pulldown 1` <- SC042.PG.Matrix$`RLuc Clone A Replicate 1 Pulldown 1`*Average.Median
+
+SC042.PG.Matrix$`RLuc Clone A Replicate 2 Pulldown 1` <- SC042.PG.Matrix$`RLuc Clone A Replicate 2 Pulldown 1`/Median.Values$RLuc.Clone.A.Replicate.2.Pulldown.1
+SC042.PG.Matrix$`RLuc Clone A Replicate 2 Pulldown 1` <- SC042.PG.Matrix$`RLuc Clone A Replicate 2 Pulldown 1`*Average.Median
+
+SC042.PG.Matrix$`GNMT-WT Clone A Pulldown 1` <- SC042.PG.Matrix$`GNMT-WT Clone A Pulldown 1`/Median.Values$GNMT.WT.Clone.A.Pulldown.1
+SC042.PG.Matrix$`GNMT-WT Clone A Pulldown 1` <- SC042.PG.Matrix$`GNMT-WT Clone A Pulldown 1`*Average.Median
+
+SC042.PG.Matrix$`GNMT-L50P Clone A Pulldown 1` <- SC042.PG.Matrix$`GNMT-L50P Clone A Pulldown 1`/Median.Values$GNMT.L50P.Clone.A.Pulldown.1
+SC042.PG.Matrix$`GNMT-L50P Clone A Pulldown 1` <- SC042.PG.Matrix$`GNMT-L50P Clone A Pulldown 1`*Average.Median
+
+SC042.PG.Matrix$`GNMT-N141S Clone A Pulldown 1` <- SC042.PG.Matrix$`GNMT-N141S Clone A Pulldown 1`/Median.Values$GNMT.N141S.Clone.A.Pulldown.1
+SC042.PG.Matrix$`GNMT-N141S Clone A Pulldown 1` <- SC042.PG.Matrix$`GNMT-N141S Clone A Pulldown 1`*Average.Median
+
+SC042.PG.Matrix$`GNMT-H177N Clone A Pulldown 1` <- SC042.PG.Matrix$`GNMT-H177N Clone A Pulldown 1`/Median.Values$GNMT.H177N.Clone.A.Pulldown.1
+SC042.PG.Matrix$`GNMT-H177N Clone A Pulldown 1` <- SC042.PG.Matrix$`GNMT-H177N Clone A Pulldown 1`*Average.Median
+
+SC042.PG.Matrix$`TPMT-WT Clone A Pulldown 1` <- SC042.PG.Matrix$`TPMT-WT Clone A Pulldown 1`/Median.Values$TPMT.WT.Clone.A.Pulldown.1
+SC042.PG.Matrix$`TPMT-WT Clone A Pulldown 1` <- SC042.PG.Matrix$`TPMT-WT Clone A Pulldown 1`*Average.Median
+
+SC042.PG.Matrix$`TPMT-A80P Clone A Pulldown 1` <- SC042.PG.Matrix$`TPMT-A80P Clone A Pulldown 1`/Median.Values$TPMT.A80P.Clone.A.Pulldown.1
+SC042.PG.Matrix$`TPMT-A80P Clone A Pulldown 1` <- SC042.PG.Matrix$`TPMT-A80P Clone A Pulldown 1`*Average.Median
+
+SC042.PG.Matrix$`CBS-WT Clone A Pulldown 1` <- SC042.PG.Matrix$`CBS-WT Clone A Pulldown 1`/Median.Values$CBS.WT.Clone.A.Pulldown.1
+SC042.PG.Matrix$`CBS-WT Clone A Pulldown 1` <- SC042.PG.Matrix$`CBS-WT Clone A Pulldown 1`*Average.Median
+
+SC042.PG.Matrix$`CBS-L456P Clone A Pulldown 1` <- SC042.PG.Matrix$`CBS-L456P Clone A Pulldown 1`/Median.Values$CBS.L456P.Clone.A.Pulldown.1
+SC042.PG.Matrix$`CBS-L456P Clone A Pulldown 1` <- SC042.PG.Matrix$`CBS-L456P Clone A Pulldown 1`*Average.Median
+
+SC042.PG.Matrix$`ACTB-WT Clone A Pulldown 1` <- SC042.PG.Matrix$`ACTB-WT Clone A Pulldown 1`/Median.Values$ACTB.WT.Clone.A.Pulldown.1
+SC042.PG.Matrix$`ACTB-WT Clone A Pulldown 1` <- SC042.PG.Matrix$`ACTB-WT Clone A Pulldown 1`*Average.Median
+
+SC042.PG.Matrix$`ACTB-E364K Clone A Pulldown 1` <- SC042.PG.Matrix$`ACTB-E364K Clone A Pulldown 1`/Median.Values$ACTB.E364K.Clone.A.Pulldown.1
+SC042.PG.Matrix$`ACTB-E364K Clone A Pulldown 1` <- SC042.PG.Matrix$`ACTB-E364K Clone A Pulldown 1`*Average.Median
+
+SC042.PG.Matrix$`AMPD3-WT Clone A Pulldown 1` <- SC042.PG.Matrix$`AMPD3-WT Clone A Pulldown 1`/Median.Values$AMPD3.WT.Clone.A.Pulldown.1
+SC042.PG.Matrix$`AMPD3-WT Clone A Pulldown 1` <- SC042.PG.Matrix$`AMPD3-WT Clone A Pulldown 1`*Average.Median
+
+SC042.PG.Matrix$`AMPD3-A320V Clone A Pulldown 1` <- SC042.PG.Matrix$`AMPD3-A320V Clone A Pulldown 1`/Median.Values$AMPD3.A320V.Clone.A.Pulldown.1
+SC042.PG.Matrix$`AMPD3-A320V Clone A Pulldown 1` <- SC042.PG.Matrix$`AMPD3-A320V Clone A Pulldown 1`*Average.Median
+
+SC042.PG.Matrix$`ASPA-WT Clone A Pulldown 1` <- SC042.PG.Matrix$`ASPA-WT Clone A Pulldown 1`/Median.Values$ASPA.WT.Clone.A.Pulldown.1
+SC042.PG.Matrix$`ASPA-WT Clone A Pulldown 1` <- SC042.PG.Matrix$`ASPA-WT Clone A Pulldown 1`*Average.Median
+
+SC042.PG.Matrix$`ASPA-I143F Clone A Pulldown 1` <- SC042.PG.Matrix$`ASPA-I143F Clone A Pulldown 1`/Median.Values$ASPA.I143F.Clone.A.Pulldown.1
+SC042.PG.Matrix$`ASPA-I143F Clone A Pulldown 1` <- SC042.PG.Matrix$`ASPA-I143F Clone A Pulldown 1`*Average.Median
+
+##Clone B Pulldown 1
+SC042.PG.Matrix$`RLuc Clone B Replicate 1 Pulldown 1` <- SC042.PG.Matrix$`RLuc Clone B Replicate 1 Pulldown 1`/Median.Values$RLuc.Clone.B.Replicate.1.Pulldown.1
+SC042.PG.Matrix$`RLuc Clone B Replicate 1 Pulldown 1` <- SC042.PG.Matrix$`RLuc Clone B Replicate 1 Pulldown 1`*Average.Median
+
+SC042.PG.Matrix$`RLuc Clone B Replicate 2 Pulldown 1` <- SC042.PG.Matrix$`RLuc Clone B Replicate 2 Pulldown 1`/Median.Values$RLuc.Clone.B.Replicate.2.Pulldown.1
+SC042.PG.Matrix$`RLuc Clone B Replicate 2 Pulldown 1` <- SC042.PG.Matrix$`RLuc Clone B Replicate 2 Pulldown 1`*Average.Median
+
+SC042.PG.Matrix$`GNMT-WT Clone B Pulldown 1` <- SC042.PG.Matrix$`GNMT-WT Clone B Pulldown 1`/Median.Values$GNMT.WT.Clone.B.Pulldown.1
+SC042.PG.Matrix$`GNMT-WT Clone B Pulldown 1` <- SC042.PG.Matrix$`GNMT-WT Clone B Pulldown 1`*Average.Median
+
+SC042.PG.Matrix$`GNMT-L50P Clone B Pulldown 1` <- SC042.PG.Matrix$`GNMT-L50P Clone B Pulldown 1`/Median.Values$GNMT.L50P.Clone.B.Pulldown.1
+SC042.PG.Matrix$`GNMT-L50P Clone B Pulldown 1` <- SC042.PG.Matrix$`GNMT-L50P Clone B Pulldown 1`*Average.Median
+
+SC042.PG.Matrix$`GNMT-N141S Clone B Pulldown 1` <- SC042.PG.Matrix$`GNMT-N141S Clone B Pulldown 1`/Median.Values$GNMT.N141S.Clone.B.Pulldown.1
+SC042.PG.Matrix$`GNMT-N141S Clone B Pulldown 1` <- SC042.PG.Matrix$`GNMT-N141S Clone B Pulldown 1`*Average.Median
+
+SC042.PG.Matrix$`GNMT-H177N Clone B Pulldown 1` <- SC042.PG.Matrix$`GNMT-H177N Clone B Pulldown 1`/Median.Values$GNMT.H177N.Clone.B.Pulldown.1
+SC042.PG.Matrix$`GNMT-H177N Clone B Pulldown 1` <- SC042.PG.Matrix$`GNMT-H177N Clone B Pulldown 1`*Average.Median
+
+SC042.PG.Matrix$`TPMT-WT Clone B Pulldown 1` <- SC042.PG.Matrix$`TPMT-WT Clone B Pulldown 1`/Median.Values$TPMT.WT.Clone.B.Pulldown.1
+SC042.PG.Matrix$`TPMT-WT Clone B Pulldown 1` <- SC042.PG.Matrix$`TPMT-WT Clone B Pulldown 1`*Average.Median
+
+SC042.PG.Matrix$`TPMT-A80P Clone B Pulldown 1` <- SC042.PG.Matrix$`TPMT-A80P Clone B Pulldown 1`/Median.Values$TPMT.A80P.Clone.B.Pulldown.1
+SC042.PG.Matrix$`TPMT-A80P Clone B Pulldown 1` <- SC042.PG.Matrix$`TPMT-A80P Clone B Pulldown 1`*Average.Median
+
+SC042.PG.Matrix$`CBS-WT Clone B Pulldown 1` <- SC042.PG.Matrix$`CBS-WT Clone B Pulldown 1`/Median.Values$CBS.WT.Clone.B.Pulldown.1
+SC042.PG.Matrix$`CBS-WT Clone B Pulldown 1` <- SC042.PG.Matrix$`CBS-WT Clone B Pulldown 1`*Average.Median
+
+SC042.PG.Matrix$`CBS-L456P Clone B Pulldown 1` <- SC042.PG.Matrix$`CBS-L456P Clone B Pulldown 1`/Median.Values$CBS.L456P.Clone.B.Pulldown.1
+SC042.PG.Matrix$`CBS-L456P Clone B Pulldown 1` <- SC042.PG.Matrix$`CBS-L456P Clone B Pulldown 1`*Average.Median
+
+SC042.PG.Matrix$`ACTB-WT Clone B Pulldown 1` <- SC042.PG.Matrix$`ACTB-WT Clone B Pulldown 1`/Median.Values$ACTB.WT.Clone.B.Pulldown.1
+SC042.PG.Matrix$`ACTB-WT Clone B Pulldown 1` <- SC042.PG.Matrix$`ACTB-WT Clone B Pulldown 1`*Average.Median
+
+SC042.PG.Matrix$`ACTB-E364K Clone B Pulldown 1` <- SC042.PG.Matrix$`ACTB-E364K Clone B Pulldown 1`/Median.Values$ACTB.E364K.Clone.B.Pulldown.1
+SC042.PG.Matrix$`ACTB-E364K Clone B Pulldown 1` <- SC042.PG.Matrix$`ACTB-E364K Clone B Pulldown 1`*Average.Median
+
+SC042.PG.Matrix$`AMPD3-WT Clone B Pulldown 1` <- SC042.PG.Matrix$`AMPD3-WT Clone B Pulldown 1`/Median.Values$AMPD3.WT.Clone.B.Pulldown.1
+SC042.PG.Matrix$`AMPD3-WT Clone B Pulldown 1` <- SC042.PG.Matrix$`AMPD3-WT Clone B Pulldown 1`*Average.Median
+
+SC042.PG.Matrix$`AMPD3-A320V Clone B Pulldown 1` <- SC042.PG.Matrix$`AMPD3-A320V Clone B Pulldown 1`/Median.Values$AMPD3.A320V.Clone.B.Pulldown.1
+SC042.PG.Matrix$`AMPD3-A320V Clone B Pulldown 1` <- SC042.PG.Matrix$`AMPD3-A320V Clone B Pulldown 1`*Average.Median
+
+SC042.PG.Matrix$`ASPA-WT Clone B Pulldown 1` <- SC042.PG.Matrix$`ASPA-WT Clone B Pulldown 1`/Median.Values$ASPA.WT.Clone.B.Pulldown.1
+SC042.PG.Matrix$`ASPA-WT Clone B Pulldown 1` <- SC042.PG.Matrix$`ASPA-WT Clone B Pulldown 1`*Average.Median
+
+SC042.PG.Matrix$`ASPA-I143F Clone B Pulldown 1` <- SC042.PG.Matrix$`ASPA-I143F Clone B Pulldown 1`/Median.Values$ASPA.I143F.Clone.B.Pulldown.1
+SC042.PG.Matrix$`ASPA-I143F Clone B Pulldown 1` <- SC042.PG.Matrix$`ASPA-I143F Clone B Pulldown 1`*Average.Median
+
+##Clone A Pulldown 2
+SC042.PG.Matrix$`RLuc Clone A Replicate 1 Pulldown 2` <- SC042.PG.Matrix$`RLuc Clone A Replicate 1 Pulldown 2`/Median.Values$RLuc.Clone.A.Replicate.1.Pulldown.2
+SC042.PG.Matrix$`RLuc Clone A Replicate 1 Pulldown 2` <- SC042.PG.Matrix$`RLuc Clone A Replicate 1 Pulldown 2`*Average.Median
+
+SC042.PG.Matrix$`RLuc Clone A Replicate 2 Pulldown 2` <- SC042.PG.Matrix$`RLuc Clone A Replicate 2 Pulldown 2`/Median.Values$RLuc.Clone.A.Replicate.2.Pulldown.2
+SC042.PG.Matrix$`RLuc Clone A Replicate 2 Pulldown 2` <- SC042.PG.Matrix$`RLuc Clone A Replicate 2 Pulldown 2`*Average.Median
+
+SC042.PG.Matrix$`GNMT-WT Clone A Pulldown 2` <- SC042.PG.Matrix$`GNMT-WT Clone A Pulldown 2`/Median.Values$GNMT.WT.Clone.A.Pulldown.2
+SC042.PG.Matrix$`GNMT-WT Clone A Pulldown 2` <- SC042.PG.Matrix$`GNMT-WT Clone A Pulldown 2`*Average.Median
+
+SC042.PG.Matrix$`GNMT-L50P Clone A Pulldown 2` <- SC042.PG.Matrix$`GNMT-L50P Clone A Pulldown 2`/Median.Values$GNMT.L50P.Clone.A.Pulldown.2
+SC042.PG.Matrix$`GNMT-L50P Clone A Pulldown 2` <- SC042.PG.Matrix$`GNMT-L50P Clone A Pulldown 2`*Average.Median
+
+SC042.PG.Matrix$`GNMT-N141S Clone A Pulldown 2` <- SC042.PG.Matrix$`GNMT-N141S Clone A Pulldown 2`/Median.Values$GNMT.N141S.Clone.A.Pulldown.2
+SC042.PG.Matrix$`GNMT-N141S Clone A Pulldown 2` <- SC042.PG.Matrix$`GNMT-N141S Clone A Pulldown 2`*Average.Median
+
+SC042.PG.Matrix$`GNMT-H177N Clone A Pulldown 2` <- SC042.PG.Matrix$`GNMT-H177N Clone A Pulldown 2`/Median.Values$GNMT.H177N.Clone.A.Pulldown.2
+SC042.PG.Matrix$`GNMT-H177N Clone A Pulldown 2` <- SC042.PG.Matrix$`GNMT-H177N Clone A Pulldown 2`*Average.Median
+
+SC042.PG.Matrix$`TPMT-WT Clone A Pulldown 2` <- SC042.PG.Matrix$`TPMT-WT Clone A Pulldown 2`/Median.Values$TPMT.WT.Clone.A.Pulldown.2
+SC042.PG.Matrix$`TPMT-WT Clone A Pulldown 2` <- SC042.PG.Matrix$`TPMT-WT Clone A Pulldown 2`*Average.Median
+
+SC042.PG.Matrix$`TPMT-A80P Clone A Pulldown 2` <- SC042.PG.Matrix$`TPMT-A80P Clone A Pulldown 2`/Median.Values$TPMT.A80P.Clone.A.Pulldown.2
+SC042.PG.Matrix$`TPMT-A80P Clone A Pulldown 2` <- SC042.PG.Matrix$`TPMT-A80P Clone A Pulldown 2`*Average.Median
+
+SC042.PG.Matrix$`CBS-WT Clone A Pulldown 2` <- SC042.PG.Matrix$`CBS-WT Clone A Pulldown 2`/Median.Values$CBS.WT.Clone.A.Pulldown.2
+SC042.PG.Matrix$`CBS-WT Clone A Pulldown 2` <- SC042.PG.Matrix$`CBS-WT Clone A Pulldown 2`*Average.Median
+
+SC042.PG.Matrix$`CBS-L456P Clone A Pulldown 2` <- SC042.PG.Matrix$`CBS-L456P Clone A Pulldown 2`/Median.Values$CBS.L456P.Clone.A.Pulldown.2
+SC042.PG.Matrix$`CBS-L456P Clone A Pulldown 2` <- SC042.PG.Matrix$`CBS-L456P Clone A Pulldown 2`*Average.Median
+
+SC042.PG.Matrix$`ACTB-WT Clone A Pulldown 2` <- SC042.PG.Matrix$`ACTB-WT Clone A Pulldown 2`/Median.Values$ACTB.WT.Clone.A.Pulldown.2
+SC042.PG.Matrix$`ACTB-WT Clone A Pulldown 2` <- SC042.PG.Matrix$`ACTB-WT Clone A Pulldown 2`*Average.Median
+
+SC042.PG.Matrix$`ACTB-E364K Clone A Pulldown 2` <- SC042.PG.Matrix$`ACTB-E364K Clone A Pulldown 2`/Median.Values$ACTB.E364K.Clone.A.Pulldown.2
+SC042.PG.Matrix$`ACTB-E364K Clone A Pulldown 2` <- SC042.PG.Matrix$`ACTB-E364K Clone A Pulldown 2`*Average.Median
+
+SC042.PG.Matrix$`AMPD3-WT Clone A Pulldown 2` <- SC042.PG.Matrix$`AMPD3-WT Clone A Pulldown 2`/Median.Values$AMPD3.WT.Clone.A.Pulldown.2
+SC042.PG.Matrix$`AMPD3-WT Clone A Pulldown 2` <- SC042.PG.Matrix$`AMPD3-WT Clone A Pulldown 2`*Average.Median
+
+SC042.PG.Matrix$`AMPD3-A320V Clone A Pulldown 2` <- SC042.PG.Matrix$`AMPD3-A320V Clone A Pulldown 2`/Median.Values$AMPD3.A320V.Clone.A.Pulldown.2
+SC042.PG.Matrix$`AMPD3-A320V Clone A Pulldown 2` <- SC042.PG.Matrix$`AMPD3-A320V Clone A Pulldown 2`*Average.Median
+
+SC042.PG.Matrix$`ASPA-WT Clone A Pulldown 2` <- SC042.PG.Matrix$`ASPA-WT Clone A Pulldown 2`/Median.Values$ASPA.WT.Clone.A.Pulldown.2
+SC042.PG.Matrix$`ASPA-WT Clone A Pulldown 2` <- SC042.PG.Matrix$`ASPA-WT Clone A Pulldown 2`*Average.Median
+
+SC042.PG.Matrix$`ASPA-I143F Clone A Pulldown 2` <- SC042.PG.Matrix$`ASPA-I143F Clone A Pulldown 2`/Median.Values$ASPA.I143F.Clone.A.Pulldown.2
+SC042.PG.Matrix$`ASPA-I143F Clone A Pulldown 2` <- SC042.PG.Matrix$`ASPA-I143F Clone A Pulldown 2`*Average.Median
+
+##Clone B Pulldown 2
+SC042.PG.Matrix$`RLuc Clone B Replicate 1 Pulldown 2` <- SC042.PG.Matrix$`RLuc Clone B Replicate 1 Pulldown 2`/Median.Values$RLuc.Clone.B.Replicate.1.Pulldown.2
+SC042.PG.Matrix$`RLuc Clone B Replicate 1 Pulldown 2` <- SC042.PG.Matrix$`RLuc Clone B Replicate 1 Pulldown 2`*Average.Median
+
+SC042.PG.Matrix$`RLuc Clone B Replicate 2 Pulldown 2` <- SC042.PG.Matrix$`RLuc Clone B Replicate 2 Pulldown 2`/Median.Values$RLuc.Clone.B.Replicate.2.Pulldown.2
+SC042.PG.Matrix$`RLuc Clone B Replicate 2 Pulldown 2` <- SC042.PG.Matrix$`RLuc Clone B Replicate 2 Pulldown 2`*Average.Median
+
+SC042.PG.Matrix$`GNMT-WT Clone B Pulldown 2` <- SC042.PG.Matrix$`GNMT-WT Clone B Pulldown 2`/Median.Values$GNMT.WT.Clone.B.Pulldown.2
+SC042.PG.Matrix$`GNMT-WT Clone B Pulldown 2` <- SC042.PG.Matrix$`GNMT-WT Clone B Pulldown 2`*Average.Median
+
+SC042.PG.Matrix$`GNMT-L50P Clone B Pulldown 2` <- SC042.PG.Matrix$`GNMT-L50P Clone B Pulldown 2`/Median.Values$GNMT.L50P.Clone.B.Pulldown.2
+SC042.PG.Matrix$`GNMT-L50P Clone B Pulldown 2` <- SC042.PG.Matrix$`GNMT-L50P Clone B Pulldown 2`*Average.Median
+
+SC042.PG.Matrix$`GNMT-N141S Clone B Pulldown 2` <- SC042.PG.Matrix$`GNMT-N141S Clone B Pulldown 2`/Median.Values$GNMT.N141S.Clone.B.Pulldown.2
+SC042.PG.Matrix$`GNMT-N141S Clone B Pulldown 2` <- SC042.PG.Matrix$`GNMT-N141S Clone B Pulldown 2`*Average.Median
+
+SC042.PG.Matrix$`GNMT-H177N Clone B Pulldown 2` <- SC042.PG.Matrix$`GNMT-H177N Clone B Pulldown 2`/Median.Values$GNMT.H177N.Clone.B.Pulldown.2
+SC042.PG.Matrix$`GNMT-H177N Clone B Pulldown 2` <- SC042.PG.Matrix$`GNMT-H177N Clone B Pulldown 2`*Average.Median
+
+SC042.PG.Matrix$`TPMT-WT Clone B Pulldown 2` <- SC042.PG.Matrix$`TPMT-WT Clone B Pulldown 2`/Median.Values$TPMT.WT.Clone.B.Pulldown.2
+SC042.PG.Matrix$`TPMT-WT Clone B Pulldown 2` <- SC042.PG.Matrix$`TPMT-WT Clone B Pulldown 2`*Average.Median
+
+SC042.PG.Matrix$`TPMT-A80P Clone B Pulldown 2` <- SC042.PG.Matrix$`TPMT-A80P Clone B Pulldown 2`/Median.Values$TPMT.A80P.Clone.B.Pulldown.2
+SC042.PG.Matrix$`TPMT-A80P Clone B Pulldown 2` <- SC042.PG.Matrix$`TPMT-A80P Clone B Pulldown 2`*Average.Median
+
+SC042.PG.Matrix$`CBS-WT Clone B Pulldown 2` <- SC042.PG.Matrix$`CBS-WT Clone B Pulldown 2`/Median.Values$CBS.WT.Clone.B.Pulldown.2
+SC042.PG.Matrix$`CBS-WT Clone B Pulldown 2` <- SC042.PG.Matrix$`CBS-WT Clone B Pulldown 2`*Average.Median
+
+SC042.PG.Matrix$`CBS-L456P Clone B Pulldown 2` <- SC042.PG.Matrix$`CBS-L456P Clone B Pulldown 2`/Median.Values$CBS.L456P.Clone.B.Pulldown.2
+SC042.PG.Matrix$`CBS-L456P Clone B Pulldown 2` <- SC042.PG.Matrix$`CBS-L456P Clone B Pulldown 2`*Average.Median
+
+SC042.PG.Matrix$`ACTB-WT Clone B Pulldown 2` <- SC042.PG.Matrix$`ACTB-WT Clone B Pulldown 2`/Median.Values$ACTB.WT.Clone.B.Pulldown.2
+SC042.PG.Matrix$`ACTB-WT Clone B Pulldown 2` <- SC042.PG.Matrix$`ACTB-WT Clone B Pulldown 2`*Average.Median
+
+SC042.PG.Matrix$`ACTB-E364K Clone B Pulldown 2` <- SC042.PG.Matrix$`ACTB-E364K Clone B Pulldown 2`/Median.Values$ACTB.E364K.Clone.B.Pulldown.2
+SC042.PG.Matrix$`ACTB-E364K Clone B Pulldown 2` <- SC042.PG.Matrix$`ACTB-E364K Clone B Pulldown 2`*Average.Median
+
+SC042.PG.Matrix$`AMPD3-WT Clone B Pulldown 2` <- SC042.PG.Matrix$`AMPD3-WT Clone B Pulldown 2`/Median.Values$AMPD3.WT.Clone.B.Pulldown.2
+SC042.PG.Matrix$`AMPD3-WT Clone B Pulldown 2` <- SC042.PG.Matrix$`AMPD3-WT Clone B Pulldown 2`*Average.Median
+
+SC042.PG.Matrix$`AMPD3-A320V Clone B Pulldown 2` <- SC042.PG.Matrix$`AMPD3-A320V Clone B Pulldown 2`/Median.Values$AMPD3.A320V.Clone.B.Pulldown.2
+SC042.PG.Matrix$`AMPD3-A320V Clone B Pulldown 2` <- SC042.PG.Matrix$`AMPD3-A320V Clone B Pulldown 2`*Average.Median
+
+SC042.PG.Matrix$`ASPA-WT Clone B Pulldown 2` <- SC042.PG.Matrix$`ASPA-WT Clone B Pulldown 2`/Median.Values$ASPA.WT.Clone.B.Pulldown.2
+SC042.PG.Matrix$`ASPA-WT Clone B Pulldown 2` <- SC042.PG.Matrix$`ASPA-WT Clone B Pulldown 2`*Average.Median
+
+SC042.PG.Matrix$`ASPA-I143F Clone B Pulldown 2` <- SC042.PG.Matrix$`ASPA-I143F Clone B Pulldown 2`/Median.Values$ASPA.I143F.Clone.B.Pulldown.2
+SC042.PG.Matrix$`ASPA-I143F Clone B Pulldown 2` <- SC042.PG.Matrix$`ASPA-I143F Clone B Pulldown 2`*Average.Median
+
+Check.Median.Values <- lapply(SC042.PG.Matrix[2:65], median)
+Check.Median.Values <- data.frame(Check.Median.Values)
+
+write_xlsx(SC042.PG.Matrix, "D:/Sahil Data/MS Data/SAINTq Normalized Runs - January 29th 2025/SC042/SC042 Protein Group Matrix/SC042 Normalized and Imputed Protein Matrix.xlsx")
+```

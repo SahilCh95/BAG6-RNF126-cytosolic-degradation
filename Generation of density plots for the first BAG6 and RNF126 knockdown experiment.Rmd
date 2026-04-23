@@ -1,0 +1,147 @@
+---
+title: "Generation of density plot for flow cytometry data - First BAG6 and RNF126
+  knockdown experiment"
+author: "Sahil Chandhok"
+date: "2026-04-23"
+---
+##Load in your packages
+```{r}
+library(dplyr)
+library(readr)
+library(ggplot2)
+library(gridExtra)
+```
+##Set your working directory
+```{r}
+setwd("D:/Sahil Data/siRNA Knockdown Experiments/April 17th 2026 - Dharmacon siRNA for GNMT/SC077 - First Experiment/CSV Files")
+```
+##Define a function to calculate the log2(mclover2/mrfp1) values
+```{r}
+file.list <- list.files(patter = ".csv")
+
+mainfunction <- function(filename) {
+  Data<- read_csv(filename)
+  mClover_RFP <- Data$`FITC-A`/Data$`ECD-A`
+  Log2mClover_RFP <- log2(mClover_RFP)
+  Final <- cbind(Data,mClover_RFP,Log2mClover_RFP)
+  FinalNoNAs <- Final[complete.cases(Final),]
+  Path <- paste("D:/Sahil Data/siRNA Knockdown Experiments/April 17th 2026 - Dharmacon siRNA for GNMT/SC077 - First Experiment/CSV Files/",strsplit(filename, ".csv"),"_analyzed.csv", sep = "" )
+  write.table(FinalNoNAs, Path, sep = ",", row.names = F)
+}
+```
+##Apply it your flow cytometry data
+```{r}
+df.list <- lapply(file.list, mainfunction)
+```
+##Load in the analyzed data; this experiment was performed with both 12.5 and 25 nM siRNA concentrations, however in the paper we have only shown the lower 12.5 nM concentration
+```{r}
+GNMT.WT.12.5nM.NTC <-  read.csv(paste('export_02-Well-A1_RFP Gate_analyzed.csv',sep=''))
+GNMT.WT.12.5nM.BAG6 <- read.csv(paste('export_02-Well-A2_RFP Gate_analyzed.csv',sep=''))
+GNMT.WT.12.5nM.RNF126 <- read.csv(paste('export_02-Well-A3_RFP Gate_analyzed.csv',sep=''))
+
+GNMT.H177N.12.5nM.NTC <- read.csv(paste('export_02-Well-B1_RFP Gate_analyzed.csv',sep=''))
+GNMT.H177N.12.5nM.BAG6 <- read.csv(paste('export_02-Well-B2_RFP Gate_analyzed.csv',sep=''))
+GNMT.H177N.12.5nM.RNF126 <- read.csv(paste('export_02-Well-B3_RFP Gate_analyzed.csv',sep=''))
+
+GNMT.WT.25nM.NTC <- read.csv(paste('export_02-Well-C1_RFP Gate_analyzed.csv',sep=''))
+GNMT.WT.25nM.BAG6 <- read.csv(paste('export_02-Well-C2_RFP Gate_analyzed.csv',sep=''))
+GNMT.WT.25nM.RNF126 <- read.csv(paste('export_02-Well-C3_RFP Gate_analyzed.csv',sep=''))
+
+GNMT.H177N.25nM.NTC <- read.csv(paste('export_02-Well-D1_RFP Gate_analyzed.csv',sep=''))
+GNMT.H177N.25nM.BAG6 <- read.csv(paste('export_02-Well-D2_RFP Gate_analyzed.csv',sep=''))
+GNMT.H177N.25nM.RNF126 <- read.csv(paste('export_02-Well-D3_RFP Gate_analyzed.csv',sep=''))
+
+GNMT.WT.12.5nM.NTC$siRNA <- "12.5 nM NTC siRNA"
+GNMT.WT.12.5nM.BAG6$siRNA <- "12.5 nM BAG6 siRNA"
+GNMT.WT.12.5nM.RNF126$siRNA <- "12.5 nM RNF126 siRNA"
+GNMT.WT.12.5nM <- rbind(GNMT.WT.12.5nM.NTC, GNMT.WT.12.5nM.BAG6, GNMT.WT.12.5nM.RNF126)
+
+GNMT.H177N.12.5nM.NTC$siRNA <- "12.5 nM NTC siRNA"
+GNMT.H177N.12.5nM.BAG6$siRNA <- "12.5 nM BAG6 siRNA"
+GNMT.H177N.12.5nM.RNF126$siRNA <- "12.5 nM RNF126 siRNA"
+GNMT.H177N.12.5nM <- rbind(GNMT.H177N.12.5nM.NTC, GNMT.H177N.12.5nM.BAG6, GNMT.H177N.12.5nM.RNF126)
+
+GNMT.WT.25nM.NTC$siRNA <- "25 nM NTC siRNA"
+GNMT.WT.25nM.BAG6$siRNA <- "25 nM BAG6 siRNA"
+GNMT.WT.25nM.RNF126$siRNA <- "25 nM RNF126 siRNA"
+GNMT.WT.25nM <- rbind(GNMT.WT.25nM.NTC, GNMT.WT.25nM.BAG6, GNMT.WT.25nM.RNF126)
+
+GNMT.H177N.25nM.NTC$siRNA <- "25 nM NTC siRNA"
+GNMT.H177N.25nM.BAG6$siRNA <- "25 nM BAG6 siRNA"
+GNMT.H177N.25nM.RNF126$siRNA <- "25 nM RNF126 siRNA"
+GNMT.H177N.25nM <- rbind(GNMT.H177N.25nM.NTC, GNMT.H177N.25nM.BAG6, GNMT.H177N.25nM.RNF126)
+```
+##Generate your density plot
+```{r}
+GNMT.WT.12.5.Histogram <- ggplot(GNMT.WT.12.5nM, aes(Log2mClover_RFP, linetype = siRNA, color = siRNA, fill = siRNA)) +
+  geom_density(adjust = 1/2, alpha=0.1, linewidth = 1) + 
+  scale_linetype_manual(values = c("solid", "dashed", "solid")) +
+  
+  scale_color_manual(values=c("#D20103", "#000000", "#FE9900")) +
+  
+  scale_fill_manual(values=c("#D20103","#000000","#FE9900")) +
+  coord_fixed(ratio=8) +
+  xlim(-4,2) +
+  ylim(0,1) +
+  theme_classic(base_size = 16) +
+  theme(legend.position = 'right', legend.text = element_text(size=10)) + 
+  ylab('Proportion of cells') +
+  xlab('Log2(mClover/RFP)') +
+  ggtitle("GNMT-WT")
+
+GNMT.WT.12.5.Histogram
+
+GNMT.H177N.12.5.Histogram <- ggplot(GNMT.H177N.12.5nM, aes(Log2mClover_RFP, linetype = siRNA, color = siRNA, fill = siRNA)) +
+  geom_density(adjust = 1/2, alpha=0.1, linewidth = 1) + 
+  scale_linetype_manual(values = c("solid","dashed", "solid")) +
+  
+  scale_color_manual(values=c("#D20103","#000000","#FE9900")) +
+  
+  scale_fill_manual(values=c("#D20103", "#000000", "#FE9900")) +
+  coord_fixed(ratio=8) +
+  xlim(-7,-1) +
+  ylim(0,1) +
+  theme_classic(base_size = 16) +
+  theme(legend.position = 'right', legend.text = element_text(size=10)) + 
+  ylab('Proportion of cells') +
+  xlab('Log2(mClover/RFP)') +
+  ggtitle("GNMT-H177N")
+
+GNMT.H177N.12.5.Histogram
+
+GNMT.WT.25.Histogram <- ggplot(GNMT.WT.25nM, aes(Log2mClover_RFP, linetype = siRNA, color = siRNA, fill = siRNA)) +
+  geom_density(adjust = 1/2, alpha=0.1, linewidth = 1) + 
+  scale_linetype_manual(values = c("solid", "dashed", "solid")) +
+  
+  scale_color_manual(values=c("#D20103", "#000000", "#FE9900")) +
+  
+  scale_fill_manual(values=c("#D20103","#000000","#FE9900")) +
+  coord_fixed(ratio=8) +
+  xlim(-10,5) +
+  ylim(0,1) +
+  theme_classic(base_size = 16) +
+  theme(legend.position = 'right', legend.text = element_text(size=10)) + 
+  ylab('Proportion of cells') +
+  xlab('Log2(mClover/RFP)') +
+  ggtitle("GNMT-WT High siRNA Concentration")
+
+GNMT.WT.25.Histogram
+
+GNMT.H177N.25.Histogram <- ggplot(GNMT.H177N.25nM, aes(Log2mClover_RFP, linetype = siRNA, color = siRNA, fill = siRNA)) +
+  geom_density(adjust = 1/2, alpha=0.1, linewidth = 1) + 
+  scale_linetype_manual(values = c("solid", "dashed", "solid")) +
+  
+  scale_color_manual(values=c("#D20103", "#000000", "#FE9900")) +
+  
+  scale_fill_manual(values=c("#D20103","#000000","#FE9900")) +
+  coord_fixed(ratio=8) +
+  xlim(-10,5) +
+  ylim(0,1) +
+  theme_classic(base_size = 16) +
+  theme(legend.position = 'right', legend.text = element_text(size=10)) + 
+  ylab('Proportion of cells') +
+  xlab('Log2(mClover/RFP)') +
+  ggtitle("GNMT-H177N High siRNA Concentration")
+
+GNMT.H177N.25.Histogram
+```
